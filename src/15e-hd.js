@@ -268,7 +268,7 @@ function drawHUDHD(){
     const lab=ptsLabels(),tag=kind==='car'&&car&&car.tour?car.tour:null;
     const right=tag?250:HW-46;
     const row=(y,t)=>{
-      const col=t===0?P[0].shirt:P[2].shirt,srv=serveTeam===t;
+      const col=teamCol(P[t*2]),srv=serveTeam===t;
       Rh(6,y,6,24,col);Rh(6,y,6,2,shd(col,.4));Rh(12,y,right-12,24,srv?'#1a2250':'#121838');Rh(12,y,right-12,1,'rgba(255,255,255,.08)');
       htxt(teamName(t).slice(0,13),18,y+8,WHITE);
       const xG=right-74;

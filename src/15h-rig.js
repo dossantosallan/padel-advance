@@ -6,7 +6,7 @@
 const rigOn=()=>save.opts.spr===undefined||save.opts.spr===true;
 const RG=104,RGX=52,RGY=82;                      /* tamanho do quadro e posição dos pés */
 const rgZ=new Float32Array(RG*RG),rgM=new Uint8Array(RG*RG),rgL=new Uint8Array(RG*RG),rgG=new Uint8Array(RG*RG);
-const M_=['skin','shirt','shirt2','shorts','hair','shoe','rk','rkF','sock','band','eye','grip','sole'];
+const M_=['skin','shirt','shirt2','shorts','hair','shoe','rk','rkF','sock','band','eye','grip','sole','shirt3','shirt4','shortD','shoeD','hat','hat2','wr','lens','rkC'];
 const MI={};M_.forEach((k,i)=>MI[k]=i+1);
 /* pose = vetor: quadril(3) inclinação, tombo, giro | raquete(3) direção(3) | mão livre(3) | pé E(3) pé D(3) | salto */
 const PZ=(o,base)=>{const a=base?base.slice():[0,0,.8,.2,0,0, .3,.46,1.12, -.05,.35,.95, .06,.42,1, -.25,0,0, .25,0,0, 0];
@@ -73,7 +73,8 @@ function rgEll3(c,ax,ay,az,rx,ry,rz,m,g,fn,bias){
 const RAMPS={};
 function rampOf(c){let r=RAMPS[c];if(r)return r;const a=hex(c),lum=(a[0]*.3+a[1]*.59+a[2]*.11)/255,sh=[34,22,70],hl=[255,248,222],mk=(t,k)=>a.map((v,i)=>Math.round(v+(t[i]-v)*k));
   return RAMPS[c]=[mk(sh,.62),mk(sh,.4),mk(sh,.2),a,mk(hl,lum>.8?.6:.3),mk(sh,.86)]}
-/* desenha a pose P_ (vetor) no canvas g do atleta */
+const NOG={},GTM=[0,MI.shirt,MI.shirt2,MI.shirt3,MI.shirt4];
+/* desenha a pose P_ (vetor) no canvas g do atleta; p.gear = itens vestidos (13j-items.js) */
 function rigRender(g,p,A,yaw,S,el,extra){
   rgZ.fill(1e9);rgM.fill(0);rgS=S;rgC=Math.cos(el);rgN=Math.sin(el);rgYc=Math.cos(yaw);rgYs=Math.sin(yaw);rgMir=p.lefty?-1:1;
   const j=A[21],hip=[A[0],A[1],A[2]+j],pi=A[3],ro=A[4],tw=A[5];
@@ -82,24 +83,28 @@ function rigRender(g,p,A,yaw,S,el,extra){
   const[hr0,hf0]=fr(.45),[sr,sf]=fr(1);
   const waist=va(hip,up,.1),chest=va(hip,up,.36),neck=va(hip,up,.52);
   const zc=a=>[a[0],a[1],a[2]+j];
+  const GR=p.gear||NOG,gS=GR.sh,gF=GR.ft,gH=GR.hd,gW=GR.wr,gR=GR.rk;
   /* pernas */
   for(const s of[-1,1]){
     const o=s<0?15:18,ft=zc([A[o],A[o+1],A[o+2]+.07]),h0=va(hip,hr0,s*.095),[kn,an]=ik(h0,ft,.41,.41,[s*.18+hf0[0],hf0[1],.12]);
-    const G=s<0?2:3,sh=v3(kn,an,.62);
+    const G=s<0?2:3,sh=v3(kn,an,gF&&gF.h||.62);
     rgCap(h0,kn,.1,.072,MI.skin,G);rgCap(kn,sh,.072,.062,MI.skin,G);rgCap(sh,an,.056,.045,MI.sock,G);
-    rgCap(h0,v3(h0,kn,.62),.128,.118,MI.shorts,G);
+    rgCap(h0,v3(h0,kn,.62),.128,.118,gS&&gS.t===3&&s>0?MI.shortD:MI.shorts,G);
+    if(gS){if(gS.t===1){const w=[hr0[0]*s*.05,hr0[1]*s*.05,hr0[2]*s*.05];rgCap(va(h0,w),va(v3(h0,kn,.62),w),.1,.09,MI.shortD,G)}else if(gS.t===2)rgCap(v3(h0,kn,.56),v3(h0,kn,.64),.128,.124,MI.shortD,G)}
+    if(gW&&gW.t===5)rgCap(v3(h0,kn,.92),v3(kn,sh,.16),.086,.084,MI.wr,G);
     const lift=Math.min(.09,A[o+2]*.5),toe=va(an,[hf0[0]*.15+s*.02,hf0[1]*.15,-.035-lift]),heel=va(an,[-hf0[0]*.05,-hf0[1]*.05,-.03]);
-    rgCap(heel,toe,.066,.056,MI.shoe,G+4);
+    rgCap(heel,toe,.066,.056,MI.shoe,G+4);if(gF){rgCap(va(heel,[0,0,-.03]),va(toe,[0,0,-.03]),.062,.052,MI.shoeD,G+4);rgCap(va(an,[0,0,.015]),va(heel,[0,0,.01]),.054,.068,MI.shoeD,G+4)}
   }
   /* tronco */
-  const pat=p.pat||0,patF=(u,v)=>pat===1?((((u*3+9)|0)%2)?MI.shirt:MI.shirt2):pat===2?(Math.abs(u+v*.9)<.28?MI.shirt2:MI.shirt):pat===3?(v>.45?MI.shirt2:MI.shirt):MI.shirt;
+  const pat=p.pat||0,GP=GPAT[pat],patF=GP?null:(u,v)=>pat===1?((((u*3+9)|0)%2)?MI.shirt:MI.shirt2):pat===2?(Math.abs(u+v*.9)<.28?MI.shirt2:MI.shirt):pat===3?(v>.45?MI.shirt2:MI.shirt):MI.shirt;
   rgEll3(va(hip,up,.0),hr0,up,hf0,.178,.13,.14,MI.shorts,1);
-  rgEll3(waist,hr0,up,hf0,.172,.2,.13,0,1,pat?patF:()=>MI.shirt);
-  rgEll3(chest,sr,up,sf,.225,.24,.15,0,1,(u,v,w)=>w<-.35&&!pat&&v>.15&&v<.32&&Math.abs(u)<.5?MI.shirt2:patF(u,v));
+  if(GP){const f=GP.f;rgEll3(waist,hr0,up,hf0,.172,.2,.13,0,1,(u,v)=>GTM[f(u,.08+.4*v)]);rgEll3(chest,sr,up,sf,.225,.24,.15,0,1,(u,v)=>GTM[f(u,.6+.48*v)])}
+  else{rgEll3(waist,hr0,up,hf0,.172,.2,.13,0,1,pat?patF:()=>MI.shirt);
+  rgEll3(chest,sr,up,sf,.225,.24,.15,0,1,(u,v,w)=>w<-.35&&!pat&&v>.15&&v<.32&&Math.abs(u)<.5?MI.shirt2:patF(u,v))}
   /* cabeça */
   const hd=va(va(neck,up,.185),sf,.02),hy=extra&&extra.head||0,hR=vn([Math.cos(hy),-Math.sin(hy),0]),hp=pi*.35,hU=vn([0,Math.sin(hp),Math.cos(hp)]),hF=vx3(hU,hR);
   rgCap(neck,hd,.06,.06,MI.skin,1);
-  const hs=p.hs||'short',acc=p.acc||0,bandC=p.band||acc===1;
+  const hs=p.hs||'short',acc=gH||gW&&p.acc===3?0:p.acc||0,bandC=p.band&&!gH||acc===1;
   rgEll3(hd,hR,hU,hF,.158,.182,.168,0,8,(u,v,w)=>{
     if(w>.55&&v>-.2&&v<.16&&Math.abs(Math.abs(u)-.4)<.17)return MI.eye;
     return MI.skin});
@@ -108,18 +113,35 @@ function rigRender(g,p,A,yaw,S,el,extra){
   if(hs==='tail'){const w=extra&&extra.sway||0,t0=va(va(hd,hU,.03),hF,-.16),t1=va(va(t0,hF,-.1),[w,0,-.2]);rgCap(t0,t1,.06,.03,MI.hair,8)}
   if(bandC||acc===2)rgEll3(va(hd,hU,.02),hR,hU,hF,.182,.195,.19,0,8,(u,v)=>v>.22&&v<.5?MI.band:0);
   if(acc===2)rgEll3(va(va(hd,hU,.075),hF,.19),hR,hU,hF,.15,.026,.13,MI.band,8);
+  if(gH){const t=gH.t,hc=va(hd,hU,.02);
+    if(t===1||t===2)rgEll3(hc,hR,hU,hF,.182,.195,.19,0,8,(u,v)=>v>.2&&v<.52?MI.hat:0);
+    if(t===2)rgEll3(va(va(hd,hU,.075),hF,.19),hR,hU,hF,.155,.028,.14,MI.hat2,8);
+    if(t===3||t===4){rgEll3(va(hd,hU,.045),hR,hU,hF,.188,.2,.196,0,8,(u,v,w)=>v>.1?((t===3?w:-w)>.72&&Math.abs(u)<.36&&v>.3?MI.hat2:MI.hat):0);rgEll3(va(va(hd,hU,.07),hF,t===3?.21:-.2),hR,hU,hF,.15,.028,.14,MI.hat2,8)}
+    if(t===5){rgEll3(va(hd,hU,.03),hR,hU,hF,.186,.196,.194,0,8,(u,v,w)=>v>.18?((Math.floor(u*2.6+8)+Math.floor(w*2.6+8)+Math.floor(v*3))%5===0?MI.hat2:MI.hat):0);const w=extra&&extra.sway||0,k=va(va(hd,hU,.05),hF,-.19);rgCap(k,va(k,[w,-.03,-.19]),.045,.03,MI.hat,8)}
+    if(t===6)rgEll3(hc,hR,hU,hF,.2,.2,.206,0,8,(u,v,w)=>v>.2&&v<.66&&!(w>.8&&Math.abs(u)<.16)?((Math.floor(Math.atan2(u,w)*4+20)+(v>.43?1:0))%3===0?MI.hat2:MI.hat):0);
+    if(t===7)rgEll3(hc,hR,hU,hF,.186,.197,.194,0,8,(u,v)=>v>.16&&v<.62?(v>.47||v<.3?MI.hat2:MI.hat):0);
+    if(t===8){rgEll3(va(hd,hU,.045),hR,hU,hF,.186,.205,.194,0,8,(u,v)=>v>.36?MI.hat:v>.1?MI.hat2:0);rgEll3(va(hd,hU,.065),hR,hU,hF,.27,.034,.27,MI.hat,8)}}
+  if(gW&&gW.t===2)rgEll3(hd,hR,hU,hF,.172,.19,.186,0,8,(u,v,w)=>v>-.2&&v<.2?(w>.38?MI.lens:v>-.04&&v<.14?MI.wr:0):0);
   /* braços e raquete */
   const D=vn([A[9],A[10],A[11]]),Hc=zc([A[6],A[7],A[8]]),sR=va(va(chest,up,.13),sr,.225),sL=va(va(chest,up,.13),sr,-.225);
   let hand=va(Hc,D,-.36);const[eR,hR2]=ik(sR,hand,.27,.27,va([.55,-.45,-.75],sf,-.3));hand=hR2;
   const[eL,hL]=ik(sL,zc([A[12],A[13],A[14]]),.27,.27,va([-.55,-.35,-.75],sf,-.3));
-  const arm=(s,e,h,G)=>{rgCap(s,e,.068,.057,MI.skin,G);rgCap(e,h,.056,.047,MI.skin,G);rgCap(s,v3(s,e,.55),.082,.076,pat===3?MI.shirt2:MI.shirt,G);rgCap(h,h,.055,.055,MI.skin,G)};
+  const arm=(s,e,h,G)=>{const lf=G===9,m=gW&&(gW.t===4||gW.t===3&&!lf)?MI.wr:MI.skin;rgCap(s,e,.068,.057,m,G);rgCap(e,m===MI.wr?v3(e,h,.86):h,.056,.047,m,G);rgCap(s,v3(s,e,.55),.082,.076,GP?GTM[lf?GP.l:GP.r]:pat===3?MI.shirt2:MI.shirt,G);if(GP&&GP.cf)rgCap(v3(s,e,.5),v3(s,e,.6),.083,.081,GTM[GP.cf],G);rgCap(h,h,.055,.055,MI.skin,G);
+    if(gW&&gW.t===1)rgCap(v3(e,h,.62),v3(e,h,.88),.063,.061,MI.wr,G)};
   arm(sL,eL,hL,9);arm(sR,eR,hand,10);
-  if(acc===3)rgCap(v3(eR,hand,.75),v3(eR,hand,.9),.056,.056,MI.band,10);
+  if(acc===3||p.gear&&p.punho)rgCap(v3(eR,hand,.75),v3(eR,hand,.9),.056,.056,MI.band,10);
   const rc=va(hand,D,.36);let nn=va(sf,D,-vd(sf,D));if(Math.hypot(...nn)<.2)nn=va([0,0,1],D,-D[2]);nn=vn(nn);const rs=vx3(D,nn);
   rgCap(va(hand,D,-.05),va(hand,D,.17),.026,.026,MI.grip,11);
-  rgEll3(rc,rs,D,nn,.18,.22,.036,0,11,(u,v)=>{const q=u*u+v*v;if(q>.62)return MI.rkF;const a=Math.round((u+1)*4.2),c=Math.round((v+1)*5);return q<.5&&(a+c)%2===0&&a%2===0?MI.rkF:MI.rk},.12);
+  if(extra)extra.rp=rgPt(rc);
+  if(gR){const[rx,ry,ins]=GSHAPE[gR.s||0],fc=GFACE[gR.p||0];
+    rgEll3(rc,rs,D,nn,rx,ry,.036,0,11,(u,v)=>{if(ins){if(!ins(u,v))return 0;if(u*u+v*v>.74||!ins(u*1.26,(v-.12)*1.26+.12))return MI.rkF}else if(u*u+v*v>.64)return MI.rkF;return fc&&fc(u,v)?MI.rkC:MI.rk},.12)}
+  else rgEll3(rc,rs,D,nn,.18,.22,.036,0,11,(u,v)=>{const q=u*u+v*v;if(q>.62)return MI.rkF;const a=Math.round((u+1)*4.2),c=Math.round((v+1)*5);return q<.5&&(a+c)%2===0&&a%2===0?MI.rkF:MI.rk},.12);
   /* cores */
-  const rk=p.rktC||'#23233a',cols=[null,p.skin||'#f2c18d',p.shirt,p.shirt2||p.shirt,p.shorts||'#1b1b2a',p.hair||'#3b2416',p.shoe||'#f0f0f4',rk,shd(rk,rk==='#23233a'||rk==='#1c1c2a'?.35:-.35),'#ffffff',p.band||(acc?p.accC:'#ffffff')||'#ffffff','#1b1222','#2a2a34','#8a90a0'].map(c=>c?rampOf(c.length===7?c:'#888888'):null);
+  /* a paleta só é refeita quando alguma cor muda */
+  const rk=p.rktC||'#23233a',pk=p._pk;let cols=p._pc;
+  if(!pk||pk[0]!==p.gear||pk[1]!==p.skin||pk[2]!==p.shirt||pk[3]!==p.shirt2||pk[4]!==p.shorts||pk[5]!==p.hair||pk[6]!==p.shoe||pk[7]!==rk||pk[8]!==p.band||pk[9]!==p.acc||pk[10]!==p.accC||pk[11]!==p.shirt3||pk[12]!==p.shirt4||pk[13]!==p.punho){
+    p._pk=[p.gear,p.skin,p.shirt,p.shirt2,p.shorts,p.hair,p.shoe,rk,p.band,p.acc,p.accC,p.shirt3,p.shirt4,p.punho];
+    cols=p._pc=[null,p.skin||'#f2c18d',p.shirt,p.shirt2||p.shirt,p.shorts||'#1b1b2a',p.hair||'#3b2416',p.shoe||'#f0f0f4',rk,gR?gR.e:shd(rk,rk==='#23233a'||rk==='#1c1c2a'?.35:-.35),gF&&gF.k||'#ffffff',p.gear&&p.punho||p.band||(acc?p.accC:'#ffffff')||'#ffffff','#1b1222','#2a2a34','#8a90a0',p.shirt3||p.shirt2||p.shirt,p.shirt4||p.shirt2||p.shirt].concat(p.gear?[gS?gS.d:null,gF?gF.d:null,gH?gH.c:null,gH?gH.d||gH.c:null,gW?(gW.t===2?gW.d:gW.c):null,gW?gW.c:null,gR?gR.d:null]:[]).map(c=>c?rampOf(c.length===7?c:'#888888'):null);}
   const im=g.createImageData(RG,RG),o=im.data;
   for(let y=0;y<RG;y++)for(let x=0;x<RG;x++){const i=y*RG+x,m=rgM[i],k=i*4;
     if(!m){ /* contorno */
@@ -127,7 +149,8 @@ function rigRender(g,p,A,yaw,S,el,extra){
       if(n){const c=cols[n][5];o[k]=c[0]*.45;o[k+1]=c[1]*.4;o[k+2]=c[2]*.55;o[k+3]=255}continue}
     let L_=rgL[i];const z=rgZ[i];
     /* linha interna onde uma parte passa na frente da outra */
-    for(const q of[x>0?i-1:-1,x<RG-1?i+1:-1,y>0?i-RG:-1,y<RG-1?i+RG:-1])if(q>=0&&rgM[q]&&rgG[q]!==rgG[i]&&z-rgZ[q]>S*.075){L_=Math.max(0,L_-2);break}
+    const gi=rgG[i],zl=z-S*.075;
+    if(x>0&&rgG[i-1]!==gi&&rgM[i-1]&&rgZ[i-1]<zl||x<RG-1&&rgG[i+1]!==gi&&rgM[i+1]&&rgZ[i+1]<zl||y>0&&rgG[i-RG]!==gi&&rgM[i-RG]&&rgZ[i-RG]<zl||y<RG-1&&rgG[i+RG]!==gi&&rgM[i+RG]&&rgZ[i+RG]<zl)L_=L_>2?L_-2:0;
     const c=cols[m][L_];o[k]=c[0];o[k+1]=c[1];o[k+2]=c[2];o[k+3]=255}
   g.putImageData(im,0,0);
 }
@@ -205,13 +228,17 @@ drawSpriteHD=function(p,X,Y){
   if(silH)return Y-46;
   const n=a.f<0||frame<a.f?2:frame-a.f;
   if(n>=2||a.first!==1){rigStep(p,Math.min(n,6));a.f=frame;a.first=1;
-    const S=29.5*(spriteK()/2.9)*(.9+.15*p.y/L);rigRender(a.g,p,a.A,Math.round(a.yaw/(Math.PI/12))*Math.PI/12,S,rigEl(),a);a.S=S}
+    const S=29.5*(spriteK()/2.9)*(.9+.15*p.y/L);rigRender(a.g,p,a.A,Math.round(a.yaw/(Math.PI/12))*Math.PI/12,S,rigEl(),a);a.S=S;
+    const fx=p.gear&&p.gear.rk&&p.gear.rk.fx;if(fx){if(!a.tr)a.tr=[];if(a.sw&&a.sw.t<13)a.tr.unshift([X-RGX+a.rp[0],Y-RGY+a.rp[1]]);else a.tr.pop();if(a.tr.length>5)a.tr.pop()}}
+  if(p.gear&&p.gear.rk&&p.gear.rk.fx)rigTrail(a.tr,p.gear.rk.fx);
   cx.imageSmoothingEnabled=false;cx.drawImage(a.c,Math.round(X)-RGX,Math.round(Y)-RGY);
   return Math.round(Y-(a.A[2]+.86+a.A[21])*a.S*Math.cos(rigEl()));
 };
+/* rastro discreto das raquetes lendárias */
+function rigTrail(tr,col){if(!tr||tr.length<2)return;cx.fillStyle=col;for(let i=0;i<tr.length-1;i++){const A=tr[i],B=tr[i+1],n=Math.min(12,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/3));cx.globalAlpha=.42*(1-i/tr.length);for(let k=0;k<n;k++){const t=k/n,z=i<2?3:2;cx.fillRect(Math.round(A[0]+(B[0]-A[0])*t),Math.round(A[1]+(B[1]-A[1])*t),z,z)}}cx.globalAlpha=1}
 const rgTh={};
 function rigThumb(p){
-  const f=p.moving?Math.floor((p.anim||0)/2)%16:0,key=[p.team,f,p.moving,p.shirt,p.shirt2,p.pat,p.shorts,p.hair,p.skin,p.hs,p.acc,p.accC,p.shoe,p.rktC,p.lefty,p.band].join('|');
+  const f=p.moving?Math.floor((p.anim||0)/2)%16:0,key=[p.team,f,p.moving,p.shirt,p.shirt2,p.pat,p.shorts,p.hair,p.skin,p.hs,p.acc,p.accC,p.shoe,p.rktC,p.lefty,p.band,p.shirt3,p.shirt4,p.punho,p.gear?p.gear.key:''].join('|');
   if(rgTh[key])return rgTh[key];if(Object.keys(rgTh).length>120)for(const k in rgTh)delete rgTh[k];
   const c=document.createElement('canvas');c.width=c.height=RG;const g=c.getContext('2d');
   let A=PZ({hip:[0,0,.87],pi:.05,H:[.36,.32,1.12],D:[.12,.2,1],lh:[-.32,.12,.9],lf:[-.16,0,0],rf:[.16,.04,0]}),yaw=(p.team?Math.PI:0)+.35;

@@ -13,7 +13,7 @@ function shareCard(kind){
     txt('ADVANCE',80,30,ACC,'center');
     const tr=car&&car.trophies||[];
     if(kind==='title'&&car&&car.tour){
-      const t=car.tour;drawTrophyC(80,46,2,CATS[t.code].col);
+      const t=car.tour;cx.drawImage(meSprite(1),10,30);cx.drawImage(duoSprite(1),102,30);drawTrophyC(80,46,2,CATS[t.code].col);
       txt('CAMPEOES!',80,86,ACC,'center',F16);txt(t.city,80,108,WHITE,'center');catBadge(t.code,80,122);
       txt(teamKeyName(-1).slice(0,18),80,140,WHITE,'center');txt('TEMPORADA '+car.season,80,156,MUT,'center');txt('RANKING #'+myRank(),80,170,MUT,'center');
     }else if(kind==='retire'&&car){

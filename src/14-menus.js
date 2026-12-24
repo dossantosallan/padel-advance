@@ -153,7 +153,7 @@ function update(){
       break;}
     case 'create':{
       const me=save.me,dv=prs(menu,'right')-prs(menu,'left'),cyc=(k,n)=>{me[k]=(me[k]+n+dv)%n};
-      nav(cpage===0?12:5);
+      nav(cpage===0?12:createRet&&car?6:5);
       if(dv){sfx.ui();
         if(cpage===0){
           if(cur===1)cyc('side',2);else if(cur===2)cyc('lefty',2);else if(cur===3)cyc('style',3);
@@ -167,6 +167,7 @@ function update(){
         if(!me.name||(cpage===0&&cur===0))openName('me');
         else if(cpage===0&&(cur===11||prs(menu,'start'))){cpage=1;cur=0}
         else if(cpage===1&&cur===0&&!prs(menu,'start'))openName('team');
+        else if(cpage===1&&cur===5&&!prs(menu,'start'))openWard('create');
         else if(cpage===1&&(cur===4||prs(menu,'start'))){store();if(creatingSlot!=null){mode='cattr';cur=0}else if(createRet){createRet=null;mode='career'}else enterDemo()}
       }else if(back()){if(cpage===1){cpage=0;cur=11}else if(creatingSlot!=null)cancelCreate();else if(me.name){store();if(createRet){createRet=null;mode='career'}else enterDemo()}else openName('me')}
       break;}

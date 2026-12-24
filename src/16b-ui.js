@@ -131,8 +131,8 @@ function roomRaw(H){
 }
 const roomCanvas=H=>uCache(roomKey(H),320,300,()=>roomRaw(H));
 /* o próprio atleta, com o visual do perfil */
-function meLook(team){const me=save.me;return{team,shirt:SHIRTS[me.shirt],shirt2:KIT2[me.c2],pat:me.pat,shorts:KIT2[me.c2]===SHIRTS[me.shirt]?'#f4f4f4':KIT2[me.c2],hair:HAIRS[me.hair],skin:SKINS[me.skin],hs:HS[me.hs],acc:me.acc,accC:ACCS[me.accC],shoe:SHOES[me.shoe],rktC:RKTC[me.rkt],lefty:!!me.lefty,
-  x:50,y:150,homeX:50,swing:0,stype:'drive',moving:false,anim:0,charging:false,charge:0,hand:'fh',lunge:0,ready:false,split:0,dive:0,mood:0,first:me.name||''}}
+function meLook(team,me=save.me){return dress({team,shirt:SHIRTS[me.shirt],shirt2:KIT2[me.c2],pat:me.pat,shorts:KIT2[me.c2]===SHIRTS[me.shirt]?'#f4f4f4':KIT2[me.c2],hair:HAIRS[me.hair],skin:SKINS[me.skin],hs:HS[me.hs],acc:me.acc,accC:ACCS[me.accC],shoe:SHOES[me.shoe],rktC:RKTC[me.rkt],lefty:!!me.lefty,
+  x:50,y:150,homeX:50,swing:0,stype:'drive',moving:false,anim:0,charging:false,charge:0,hand:'fh',lunge:0,ready:false,split:0,dive:0,mood:0,first:me.name||''},gearOf(me))}
 function meSprite(team){const key='me'+team+JSON.stringify(save.me);return uCache(key,48,52,()=>{const g=cx;spriteHDTo(g,meLook(team),24,46)})}
 /* ---------- carros (vista lateral, frente para a direita) ---------- */
 const CARS={
@@ -222,12 +222,12 @@ function drawTabWeek(){
 function drawTabHome(){
   const H=car.home;cx.drawImage(roomCanvas(H),0,0);
   const sp=meSprite(1);ellH(108,286,22,5,'rgba(0,0,0,.32)');cx.drawImage(sp,58,186,96,104);
-  uPanel(164,262,150,30,'#1a2254','#ff7ab0');uIcon('heart',168,266,1);uT('FELICIDADE',192,267,WHITE);uBar(192,278,114,happy()/100,'#ff7ab0');
+  uPanel(164,250,150,42,'#1a2254','#ff7ab0');uIcon('heart',168,254,1);uT('FELICIDADE',192,255,WHITE);uBar(192,266,114,happy()/100,'#ff7ab0');uT('-'+Math.round(15*happy()/100)+'% CANSACO',192,278,MUT);
   Rh(0,300,320,202,'#070a1e');Rh(0,300,320,2,'#2b3470');
   const nt=(car.trophies||[]).length,cl=CARLIST.find(c=>c.k===H.car);
   const cards=[['trophy','TROFEUS',nt+' TITULOS',ACC,()=>{mode='ctw';trSel=null;uiFocus=null}],['paint','DECORAR',DECO.filter(d=>H.own[d.k]).length+' ITENS',null,()=>{mode='cdeco';decoCat=0;uiFocus=null}],
-    ['car','GARAGEM',cl.n.slice(0,11),BLU,()=>{mode='cgar';uiFocus=null}],['shirt','VISUAL','ROUPAS',null,()=>{createRet='career';mode='create';cpage=0;cur=1}],
-    ['bed','DORMIR','+35 FISICO',null,()=>careerAct('rest')],['heart','BONUS','-'+Math.round(15*happy()/100)+'% CANSACO','#ff7ab0',null]];
+    ['car','GARAGEM',cl.n.slice(0,11),BLU,()=>{mode='cgar';uiFocus=null}],['pair','VISUAL','ROSTO E NOME',null,()=>{createRet='career';mode='create';cpage=0;cur=1}],
+    ['bed','DORMIR','+35 FISICO',null,()=>careerAct('rest')],['shirt','GUARDA-ROUPA',ownCount()+'/'+ITEMS.length+' ITENS',ACC,()=>openWard('career')]];
   cards.forEach(([ic,lab,sub,col,fn],i)=>{const x=8+(i%2)*156,y=308+Math.floor(i/2)*64,f=fn?uiHit('h'+lab,x,y,148,56,fn):false;uPanel(x,y,148,56,'#1a2254',col||'#3a4488');uIcon(ic,x+8,y+11,2);uT(lab,x+46,y+14,WHITE);uT(sub,x+46,y+32,MUT);if(f)uFocus(x,y,148,56)});
 }
 function drawTabCareer(){
@@ -258,7 +258,7 @@ function careerUIInput(){
 const TR_GROUPS=[['BPT NACIONAL',['CH','OP','MS','MF'],GRN],['GIRA EUROPEIA',['BR','SI','GO','P2'],BLU],['ELITE',['P1','MA','FI'],'#ff7ad9']];
 function subHeader(ic,title,right){uGrad(0,0,320,38,'#1a2254','#070a1e',4);Rh(0,38,320,2,ACC);Rh(0,40,320,3,'rgba(0,0,0,.4)');
   const f=uiHit('back',0,0,44,38,()=>subBack());uT('<',14,12,f?ACC:WHITE,'left',16);uIcon(ic,38,3,2);uT(title,74,12,ACC,'left',16);if(right)uT(right,310,15,WHITE,'right')}
-function subBack(){mode='career';carTab=1;uiFocus=null}
+function subBack(){if(mode==='cward'){wardBack();return}if(mode==='cpz'){mode='career';uiFocus=null;return}mode='career';carTab=1;uiFocus=null}
 function drawTrophyWall(){hi(()=>{uiBegin();
   cx.drawImage(uCache('wood',320,576,()=>{gradRaw(320,576,'#4a2c1a','#22120a',8);for(let x=0;x<320;x+=24){Rh(x,0,1,576,'rgba(0,0,0,.3)');Rh(x+12,0,1,576,'rgba(255,255,255,.04)')}}),0,0);
   const T_=car.trophies||[];subHeader('trophy','TROFEUS',T_.length+'');

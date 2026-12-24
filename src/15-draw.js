@@ -371,7 +371,7 @@ function renderInner(){
     dim(.84);const me=save.me;
     txt(cpage===0?'ATLETA':'DUPLA',80,34,ACC,'center',F16);txt(cpage===0?'1/2':'2/2',150,38,MUT,'right');
     const rows=cpage===0?[['NOME',me.name||'---'],['LADO',SIDE_N[me.side]],['MAO',HAND_N[me.lefty]],['ESTILO',STYLE_N[me.style]],['CABELO',HS_N[me.hs]],['COR CAB.',null,HAIRS[me.hair]],['PELE',null,SKINS[me.skin]],['ACESSOR.',ACC_N[me.acc]],['COR ACES.',null,ACCS[me.accC]],['TENIS',null,SHOES[me.shoe]],['RAQUETE',null,RKTC[me.rkt]],['DUPLA >','']]
-      :[['NOME',me.team||'---'],['COR 1',null,SHIRTS[me.shirt]],['COR 2',null,KIT2[me.c2]],['ESTAMPA',PAT_N[me.pat]],['PRONTO','']];
+      :[['NOME',me.team||'---'],['COR 1',null,SHIRTS[me.shirt]],['COR 2',null,KIT2[me.c2]],['ESTAMPA',PAT_N[me.pat]],['PRONTO',''],...(createRet&&car?[['GUARDA-ROUPA >','']]:[])];
     const gap=cpage===0?12:16,y0=cpage===0?56:70;
     rows.forEach(([l,v,sw],i)=>{const y=y0+i*gap,on=cur===i;txt(l,8,y,on?ACC:WHITE);
       if(sw){R(126,y-1,24,9,'#05071a');R(127,y,22,7,sw)}else if(v)txt(v,152,y,on?ACC:MUT,'right');

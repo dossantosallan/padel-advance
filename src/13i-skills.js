@@ -76,7 +76,7 @@ function drawSkills(){hi(()=>{skillsEnsure();uiBegin();uiBg();subHeader('evo','E
 function drawSkAttr(){
   uT('TOQUE PARA MUDAR O FOCO DO TREINO',160,86,MUT,'center');
   AK.forEach((k,i)=>{const y=102+i*92,v=save.attr[k],foc=car.focus===k,bn=attrBonus(k),f=uiHit('a'+k,6,y,308,84,()=>{car.focus=k;store();sfx.ui()});
-    uPanel(6,y,308,84,'#1a2254',foc?ACC:'#3a4488');uT(ATN[k],16,y+12,foc?ACC:WHITE,'left',16);uT(String(v)+(bn?'+'+bn:''),304,y+12,ACC,'right',16);
+    uPanel(6,y,308,84,'#1a2254',foc?ACC:'#3a4488');uT(ATN[k],16,y+12,foc?ACC:WHITE,'left',16);uT(String(v)+(bn?signed(bn):''),304,y+12,ACC,'right',16);
     const bx=16,bw=288;Rh(bx,y+36,bw,10,'#05071a');uGrad(bx+1,y+37,Math.round((bw-2)*v/99),8,foc?'#ffe27a':'#7cf0a8',foc?'#c8901c':'#2f9a5a',3);
     MARKS.forEach((m,j)=>{const x=bx+Math.round(bw*m/99),c=perkAt(k,j)?GRN:v>=m?RED:'#8a92c8';Rh(x-1,y+33,3,16,'#05071a');Rh(x,y+33,1,16,c);uT(String(m),x,y+52,c,'center')});
     if(v<99){Rh(bx,y+66,bw,3,'#05071a');Rh(bx,y+66,Math.round(bw*clamp(car.prog[k]/costAt(v),0,1)),3,BLU)}
