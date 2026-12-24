@@ -32,7 +32,7 @@ const CHAP=[null,
   {n:'PRIMEIRO MAJOR',city:'PARIS',cash:40000,hap:5,rd:4,ev:{BR:['MS','MF'],EU:['GO','P2','P1','MA']},at:'SEMI: GOLD, P2, P1 E MAJOR',t:['QUATRO LETRAS NO CARTAZ','SEPARAM OS BONS DOS ETERNOS.'],
     g:[['major','GANHAR UM MAJOR'],['boss']],x:[['p1','GANHAR UM P1'],['nv3','3 GOLPES NO NIVEL 3'],['rv','VENCER O RIVAL']]},
   {n:'NUMERO 1',city:'BARCELONA',cash:80000,hap:7,rd:2,ev:{BR:['MS','MF'],EU:['P2','P1','MA','FI']},at:'FINAL: P2, P1, MAJOR, FINALS',t:['SO FALTA UM DEGRAU.','E ELE JA TEM DONO.'],
-    g:[['n1','SER O NUMERO 1 DO MUNDO'],['boss'],['duel','DUELO FINAL COM O RIVAL']],x:[['fin','GANHAR O FINALS'],['lead','PLACAR A FRENTE DO RIVAL'],['t20','20 TITULOS NA CARREIRA']]}];
+    g:[['n1','DUPLA NUMERO 1 DO MUNDO'],['boss'],['duel','DUELO FINAL COM O RIVAL']],x:[['fin','GANHAR O FINALS'],['lead','PLACAR A FRENTE DO RIVAL'],['t20','20 TITULOS NA CARREIRA']]}];
 const goalTxt=(n,g)=>g[0]==='boss'?'VENCER '+BOSS[n].nick:g[1];
 const EU_CODES=['BR','SI','GO','P2','P1','MA','FI'];
 const trs=f=>(car.trophies||[]).filter(f).length;
@@ -69,7 +69,7 @@ function chapTest(k){
   if(k==='gira')return car.circ==='EU'||trs(t=>EU_CODES.includes(t.c))>0;
   if(k==='semi')return trs(t=>EU_CODES.includes(t.c))>0;
   if(k==='major')return trs(t=>t.c==='MA')>0;
-  if(k==='n1')return myRank()===1;
+  if(k==='n1')return myRank()===1||myTeamPos()===1;   /* o parceiro soma os mesmos pontos: vale a dupla */
   return false}
 /* extras que dependem de um estado, não de um acontecimento */
 function chapState(k){
