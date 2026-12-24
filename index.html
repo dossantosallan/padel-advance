@@ -2643,11 +2643,11 @@ function skillsInput(){if(uiTap())return;if(uiInput())return;if(back()){if(skArm
    car.sp = chaves das 5 duplas chefe em car.teams (duplas normais do mundo, com estilo próprio).
    O rival da geração fica em 13l-rival.js. */
 Object.assign(STY,{
-  b1:{n:'MURALHA',boss:1,back:27,net:42,lob:.3,lobNet:.55,smash:.08,vib:.1,drop:.02,ue:.35,pow:-.16,spd:1.07,miss:.25,calm:.62,wk:{t:['drop','chiquita'],d:15,ue:3.2,sp:.78}},
-  b2:{n:'MESTRAS DO GLOBO',boss:2,back:33,net:58,lob:1.35,lobNet:1.5,smash:.15,vib:.2,drop:.04,ue:.7,pow:.1,spd:1.02,miss:.6,calm:.8,wk:{t:['bandeja','smash','vibora','rulo'],d:7,ue:2.6,sp:.9}},
-  b3:{n:'CANHOES',boss:3,back:50,net:76,lob:.02,lobNet:.08,smash:1.4,vib:.1,drop:.03,ue:1.05,pow:.28,spd:.97,miss:.9,calm:.95,kick:1.42,wk:{t:['chiquita','drop'],d:9,ue:3,sp:.85}},
-  b4:{n:'VIBORAS DA REDE',boss:4,back:56,net:80,lob:.02,lobNet:.05,smash:.25,vib:1,drop:.16,ue:.72,pow:.08,spd:1.02,miss:.7,calm:.75,die:.34,wk:{t:['lob'],d:11,ue:2.6,sp:.86}},
-  b5:{n:'COMPLETOS',boss:5,back:42,net:72,lob:.16,lobNet:.5,smash:.65,vib:.5,drop:.12,ue:.6,pow:.08,spd:1.02,miss:.6,calm:.75,soft:2.6,press:2.4,wk:{t:[],d:0,ue:1,sp:1}},
+  b1:{n:'MURALHA',boss:1,back:27,net:42,lob:.3,lobNet:.55,smash:.08,vib:.1,drop:.02,ue:.35,pow:-.16,spd:1.07,miss:.25,calm:.62,wk:{t:['drop','chiquita'],d:36,ue:12,sp:.58}},
+  b2:{n:'MESTRAS DO GLOBO',boss:2,back:33,net:58,lob:1.35,lobNet:1.5,smash:.15,vib:.2,drop:.04,ue:.7,pow:.1,spd:1.02,miss:.6,calm:.8,wk:{t:['bandeja','smash','vibora','rulo'],d:9,ue:4,sp:.86}},
+  b3:{n:'CANHOES',boss:3,back:50,net:76,lob:.02,lobNet:.08,smash:1.4,vib:.1,drop:.03,ue:1.05,pow:.28,spd:.97,miss:.9,calm:.95,kick:1.42,wk:{t:['chiquita','drop'],d:22,ue:7,sp:.64}},
+  b4:{n:'VIBORAS DA REDE',boss:4,back:56,net:84,lob:.02,lobNet:.05,smash:.25,vib:1,drop:.16,ue:.72,pow:.08,spd:1.02,miss:.7,calm:.75,die:.34,wk:{t:['lob'],d:32,ue:9,sp:.62}},
+  b5:{n:'COMPLETOS',boss:5,back:42,net:72,lob:.16,lobNet:.5,smash:.65,vib:.5,drop:.12,ue:.6,pow:.08,spd:1.02,miss:.6,calm:.75,soft:5,press:1.8,wk:{t:[],d:0,ue:1,sp:1}},
 });
 const BOSS=[null,
   {nick:'A MURALHA',sk:.95,p:[['BENTO PEDRA','bald','#1b1b1b',1],['CID MURO','bald','#3b2416',3]],k:{shirt:'#8a8f98',shirt2:'#4a4f5a',pat:3,shorts:'#3a3f48',rktC:'#4a4f5a',shoe:'#1b1b1b'},
@@ -2655,7 +2655,7 @@ const BOSS=[null,
   {nick:'AS NUVENS',sk:1.6,p:[['IARA NUVEM','long','#ff9ad8',0],['CELI LUAR','tail','#e0e0e0',2]],k:{shirt:'#bfe6ff',shirt2:'#ffffff',pat:2,shorts:'#ffffff',rktC:'#ff9ad8',shoe:'#7fd0ff'},
     s:'GLOBO ATRAS DE GLOBO',w:'JOGO POR CIMA: BANDEJA E REMATE',lose:'A BOLA AINDA ESTA NO CEU'},
   {nick:'OS CANHOES',sk:2.4,p:[['BRAM TROVAO','short','#c0392b',0],['KURT CANHAO','short','#1b1b1b',1]],k:{shirt:'#23232e',shirt2:'#ff6a1c',pat:1,shorts:'#ff6a1c',rktC:'#ff6a1c',shoe:'#1b1b1b',acc:2,accC:'#ff6a1c'},
-    s:'REMATE QUE SAI POR 3',w:'BOLA BAIXA: CHIQUITA E DEJADA',lose:'FOI POR 3, DE NOVO'},
+    s:'REMATE QUE SAI POR 3',w:'BOLA NO PE: CHIQUITA',lose:'FOI POR 3, DE NOVO'},
   {nick:'AS VIBORAS',sk:3,p:[['ZOE SERPE','tail','#7a2ac8',1],['MAIA VENENO','long','#1b1b1b',3]],k:{shirt:'#1fae4a',shirt2:'#5a1a8a',pat:2,shorts:'#5a1a8a',rktC:'#5a1a8a',shoe:'#1fae4a',acc:1,accC:'#d8ff5a'},
     s:'REDE E VIBORA NO VIDRO',w:'GLOBO FUNDO NAS COSTAS',lose:'O VENENO FEZ EFEITO'},
   {nick:'OS REIS',sk:3.45,p:[['AXEL COROA','short','#1b1b1b',0],['NOEL REAL','short','#d9a441',4]],k:{shirt:'#ffffff',shirt2:'#ffd23f',pat:3,shorts:'#1b1b2a',rktC:'#ffd23f',shoe:'#ffd23f',acc:1,accC:'#ffd23f'},
@@ -2663,9 +2663,9 @@ const BOSS=[null,
 /* metas: g = principais (todas valem), x = extras; ev = torneios em que o chefe aparece; rd = duplas restantes na fase */
 const CHAP=[null,
   {n:'REGIONAL',city:'CHAPECO',cash:4000,hap:3,rd:4,ev:{BR:['CH','OP'],EU:['BR','SI','GO']},at:'SEMI DE CHALLENGER E OPEN',t:['TODO MUNDO COMECA EM ALGUM LUGAR.','VOCE COMECA AQUI.'],
-    g:[['tit','GANHAR UM TORNEIO DO BPT'],['boss']],x:[['w6','VENCER 6 PARTIDAS'],['learn','APRENDER UM GOLPE NOVO'],['clean','VENCER SEM PERDER GAME']]},
+    g:[['tit','GANHAR 2 TORNEIOS'],['boss']],x:[['w6','VENCER 6 PARTIDAS'],['learn','APRENDER UM GOLPE NOVO'],['clean','VENCER SEM PERDER GAME']]},
   {n:'TOP 10 DO BPT',city:'FLORIPA',cash:8000,hap:3,rd:4,ev:{BR:['OP','MS','MF'],EU:['BR','SI','GO']},at:'SEMI DE OPEN E MASTER',t:['O CIRCUITO JA SABE SEU NOME.','AGORA QUER SABER SE FOI SORTE.'],
-    g:[['top','FICAR NO TOP 10 DO BPT'],['boss']],x:[['ms','GANHAR UM BPT MASTER'],['rv','VENCER O RIVAL'],['perk','ESCOLHER UMA HABILIDADE']]},
+    g:[['top','TOP 10 DEPOIS DA SEMANA 10'],['boss']],x:[['ms','GANHAR UM BPT MASTER'],['rv','VENCER O RIVAL'],['perk','ESCOLHER UMA HABILIDADE']]},
   {n:'EUROPA',city:'MADRI',cash:15000,hap:4,rd:4,ev:{BR:['MS','MF'],EU:['BR','SI','GO','P2']},at:'SEMI: MASTER, SILVER, GOLD',t:['OUTRO PAIS, OUTRA BOLA,','O MESMO FRIO NA BARRIGA.'],
     g:[['gira','ENTRAR NA GIRA EUROPEIA'],['semi','SEMI NUM TORNEIO DA GIRA'],['boss']],x:[['gold','FINAL NUM GOLD OU MAIOR'],['rv','VENCER O RIVAL NA GIRA'],['chem','QUIMICA 100% COM PARCEIRO']]},
   {n:'PRIMEIRO MAJOR',city:'PARIS',cash:40000,hap:5,rd:4,ev:{BR:['MS','MF'],EU:['GO','P2','P1','MA']},at:'SEMI: GOLD, P2, P1 E MAJOR',t:['QUATRO LETRAS NO CARTAZ','SEPARAM OS BONS DOS ETERNOS.'],
@@ -2703,8 +2703,8 @@ depthEnsure=function(){_depthChap();chapEnsure()};
 const learnN=()=>car.skl?SKL.filter(s=>s.at&&car.skl[s.k]&&car.skl[s.k].l>0).length:0;
 /* principais: valem para sempre depois de cumpridas */
 function chapTest(k){
-  if(k==='tit')return trs(()=>true)>0;
-  if(k==='top')return car.circ==='EU'||car.bptFinal>0&&car.bptFinal<=10||car.week>=4&&bptOf(-1)>0&&bptPos()<=10;
+  if(k==='tit')return trs(()=>true)>1;
+  if(k==='top')return car.circ==='EU'||car.bptFinal>0&&car.bptFinal<=10||car.week>=10&&bptOf(-1)>0&&bptPos()<=10;
   if(k==='gira')return car.circ==='EU'||trs(t=>EU_CODES.includes(t.c))>0;
   if(k==='semi')return trs(t=>EU_CODES.includes(t.c))>0;
   if(k==='major')return trs(t=>t.c==='MA')>0;
@@ -2762,24 +2762,25 @@ simMatch=function(a,c){
   if(liveT&&a>=0&&c>=0){const B=liveT.boss;if(B===a||B===c)return B;const R_=liveT.rvK;if(R_===a||R_===c){const o=R_===a?c:a;return Math.random()<(liveT.rvSure?1:Math.min(.95,winP(R_,o)+.3))?R_:o}}
   return _simChap(a,c)};
 const _pairChap=pairObj;
-pairObj=function(k){const o=_pairChap(k),B=BOSS[bossOf(k)];if(B){o.c=B.k.shirt;o.pat=B.k.pat;o.kit=B.k}else if(car.rv&&k===car.rv.k){o.kit=RV_KIT[car.rv.kit]||RV_KIT[0];o.c=o.kit.shirt;o.pat=o.kit.pat}return o};
+pairObj=function(k){const o=_pairChap(k),B=BOSS[bossOf(k)];if(B){o.boss=bossOf(k);o.c=B.k.shirt;o.pat=B.k.pat;o.kit=B.k}else if(car.rv&&k===car.rv.k){o.kit=RV_KIT[car.rv.kit]||RV_KIT[0];o.c=o.kit.shirt;o.pat=o.kit.pat}return o};
 const _setupChap=setupTeams;
-setupTeams=function(id,skill){_setupChap(id,skill);const kt=typeof id==='object'&&id&&id.kit;if(!kt)return;
+setupTeams=function(id,skill){_setupChap(id,skill);P.forEach(p=>{p.slow=0});const kt=typeof id==='object'&&id&&id.kit;if(!kt)return;
   for(const p of[P[2],P[3]])Object.assign(p,kt);
-  if(id.s==='b5'){P[3].acc=0;P[3].band='#3fa0ff';P[3].skill=Math.max(.3,skill-.45)}else if(!kt.acc)P[2].band=P[3].band=null};
+  if(id.s==='b5'){P[3].acc=0;P[3].band='#3fa0ff';P[3].skill=Math.max(.3,skill-.8)}else if(!kt.acc)P[2].band=P[3].band=null};
 /* ---- estilo próprio na quadra ---- */
 const styOf=p=>STY[p.style]||STY.equil;
 const _stressChap=stressOf;
 stressOf=function(p){const v=_stressChap(p),S=p.team===1&&!demo?styOf(p):null;return S&&S.calm&&!(S.wk.t.includes(lastShot.type))?v*S.calm:v};
 const _afterChap=afterHit;
 afterHit=function(p){_afterChap(p);if(p.team!==0||demo)return;
-  for(const q of[P[2],P[3]]){const S=styOf(q);q.slow=0;if(S.boss&&S.wk.t.includes(lastShot.type)){q.readDelay+=S.wk.d;q.slow=S.wk.sp}}};
+  for(const q of[P[2],P[3]]){const S=styOf(q);q.slow=0;if(S.boss&&S.wk.t.includes(lastShot.type)){q.readDelay+=S.wk.d;q.slow=S.wk.sp}else if(S.soft&&q===P[3])q.readDelay+=6}};
 const styUe={};for(const k in STY)styUe[k]=STY[k].ue;
 const _aiHitChap=aiHit;
 aiHit=function(p){
   const S=p.team===1?styOf(p):null;if(!S||!S.boss)return _aiHitChap(p);
-  S.ue=styUe[p.style]*(S.wk.t.includes(lastShot.type)?S.wk.ue:1)*(S.soft&&p===P[3]?S.soft*(pressure?S.press:1):1);
-  _aiHitChap(p);S.ue=styUe[p.style];if(lastHitter!==p)return;
+  const wk=S.wk.t.includes(lastShot.type),pw=S.pow,sm=S.smash;if(wk){S.pow=-.4;S.smash*=.3}   /* no ponto fraco, a devolução sai mole */
+  S.ue=styUe[p.style]*(wk?S.wk.ue:1)*(S.soft&&p===P[3]?S.soft*(pressure?S.press:1):1);
+  _aiHitChap(p);S.ue=styUe[p.style];S.pow=pw;S.smash=sm;if(lastHitter!==p)return;
   if(S.kick&&b.spin==='kick')b.kickV*=S.kick;
   if(S.die&&(lastShot.type==='vibora'||lastShot.type==='bandeja'))lastShot.dieAI=S.die;
 };
@@ -2936,7 +2937,7 @@ drawTabCareer=function(){_careerTab();const C=car.chap,rv=car.rv;if(!C||!rv)retu
   const n=Math.min(5,C.n),f=uiHit('ccap',6,402,151,92,openChap);uPanel(6,402,151,92,'#1a2254',ACC);uT(C.n>5?'CAPITULOS':'CAPITULO '+n,81,411,ACC,'center');uT(C.n>5?'CONCLUIDOS':CHAP[n].n,81,427,WHITE,'center');
   if(C.n<=5)CHAP[n].g.forEach((g,i)=>{checkBox(16,442+i*16,!!C.g[g[0]]);uT(goalShort(n,g[0]),34,444+i*16,C.g[g[0]]?GRN:MUT)});if(f)uFocus(6,402,151,92);
   uPanel(163,402,151,92,'#2a1230','#ff9ae8');uT('RIVAL',238,411,'#ff9ae8','center');uT(teamKeyName(rv.k).slice(0,17),238,427,WHITE,'center');uT(rv.w+'V  '+rv.l+'D',238,444,rv.w>rv.l?GRN:rv.w<rv.l?RED:MUT,'center',16);uT(rivalRank(),238,470,MUT,'center')};
-const goalShort=(n,k)=>k==='boss'?BOSS[n].nick:({tit:'UM TITULO',top:'TOP 10',gira:'NA GIRA',semi:'UMA SEMI',major:'UM MAJOR',n1:'NUMERO 1',duel:'DUELO FINAL'})[k];
+const goalShort=(n,k)=>k==='boss'?BOSS[n].nick:({tit:'2 TITULOS',top:'TOP 10',gira:'NA GIRA',semi:'UMA SEMI',major:'UM MAJOR',n1:'NUMERO 1',duel:'DUELO FINAL'})[k];
 const _tourScr=drawCTour;
 drawCTour=function(){_tourScr();const o=tourOpp(),bs=o>=0&&isBoss(o),rv=car.rv&&o===car.rv.k;if(!bs&&!rv)return;
   R(4,102,152,13,bs?'#5a1220':'#4a1450');txt(bs?'CHEFE: '+BOSS[chN()].nick:'SEU MAIOR RIVAL',80,105,WHITE,'center')};
@@ -2966,7 +2967,7 @@ function rivalEnter(t,bossRd,bossK){
 function rivalWeek(){
   const R_=car.rv;if(!R_)return;R_.form=clamp((R_.form||0)*.96+rnd(-.05,.05),-.22,.22);
   const off=Math.max(.04,.26-.05*(car.season-1)),tg=clamp(mySk0()+off+R_.form,.3,3.65);
-  for(const i of car.teams[R_.k]){const p=car.players[i];p.sk=+clamp(p.sk+clamp((tg-p.sk)*.08,-.012,.028)+rnd(-.006,.008),.3,3.65).toFixed(3)}
+  for(const i of car.teams[R_.k]){const p=car.players[i];p.sk=+clamp(p.sk+clamp((tg-p.sk)*.08,-.012,car.season<2?.05:.035)+rnd(-.006,.008),.3,3.65).toFixed(3)}
   if(car.week>=SEASON_W)return;
   const a=rivalAhead();if(R_.ahead!=null&&a!==R_.ahead&&car.week>1)pushNews(a?teamKeyName(R_.k)+' PASSAM VOCES NO RANKING':'VOCES PASSAM '+teamKeyName(R_.k)+' NO RANKING');R_.ahead=a;
   if(R_.end<1&&Math.random()<.11)pushNews(teamKeyName(R_.k)+': '+rivalTalk());
@@ -4847,7 +4848,7 @@ function drawCTour(){
   const hh=h2hOf(o);if(hh.w+hh.l)txt((isRival(o)?'DESAFETO ':'CONFRONTO ')+hh.w+'V '+hh.l+'D',80,95,isRival(o)?RED:MUT,'center');
   txt('ADVERSARIOS',80,106,MUT,'center');
   const ri=indivRank(),rkOf=i=>ri.findIndex(x=>x.i===i)+1;
-  op.p.forEach((pp,i)=>{const id=car.teams[o][i];txt(pp[0],80,118+i*12,WHITE,'center');txt('#'+rkOf(id),150,118+i*12,MUT,'right')});
+  op.p.forEach((pp,i)=>{const id=car.teams[o][i];txt(pp[0],8,118+i*12,WHITE);txt('#'+rkOf(id),150,118+i*12,MUT,'right')});
   txt(STY[op.s].n,80,146,MUT,'center');
   const ts=teamSk(o),ms=teamSk(-1);
   txt('ELES',10,162,MUT);bar(52,163,100,ts/3.7,RED);

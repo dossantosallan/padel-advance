@@ -31,7 +31,7 @@ function drawCTour(){
   const hh=h2hOf(o);if(hh.w+hh.l)txt((isRival(o)?'DESAFETO ':'CONFRONTO ')+hh.w+'V '+hh.l+'D',80,95,isRival(o)?RED:MUT,'center');
   txt('ADVERSARIOS',80,106,MUT,'center');
   const ri=indivRank(),rkOf=i=>ri.findIndex(x=>x.i===i)+1;
-  op.p.forEach((pp,i)=>{const id=car.teams[o][i];txt(pp[0],80,118+i*12,WHITE,'center');txt('#'+rkOf(id),150,118+i*12,MUT,'right')});
+  op.p.forEach((pp,i)=>{const id=car.teams[o][i];txt(pp[0],8,118+i*12,WHITE);txt('#'+rkOf(id),150,118+i*12,MUT,'right')});
   txt(STY[op.s].n,80,146,MUT,'center');
   const ts=teamSk(o),ms=teamSk(-1);
   txt('ELES',10,162,MUT);bar(52,163,100,ts/3.7,RED);

@@ -24,7 +24,7 @@ function rivalEnter(t,bossRd,bossK){
 function rivalWeek(){
   const R_=car.rv;if(!R_)return;R_.form=clamp((R_.form||0)*.96+rnd(-.05,.05),-.22,.22);
   const off=Math.max(.04,.26-.05*(car.season-1)),tg=clamp(mySk0()+off+R_.form,.3,3.65);
-  for(const i of car.teams[R_.k]){const p=car.players[i];p.sk=+clamp(p.sk+clamp((tg-p.sk)*.08,-.012,.028)+rnd(-.006,.008),.3,3.65).toFixed(3)}
+  for(const i of car.teams[R_.k]){const p=car.players[i];p.sk=+clamp(p.sk+clamp((tg-p.sk)*.08,-.012,car.season<2?.05:.035)+rnd(-.006,.008),.3,3.65).toFixed(3)}
   if(car.week>=SEASON_W)return;
   const a=rivalAhead();if(R_.ahead!=null&&a!==R_.ahead&&car.week>1)pushNews(a?teamKeyName(R_.k)+' PASSAM VOCES NO RANKING':'VOCES PASSAM '+teamKeyName(R_.k)+' NO RANKING');R_.ahead=a;
   if(R_.end<1&&Math.random()<.11)pushNews(teamKeyName(R_.k)+': '+rivalTalk());
