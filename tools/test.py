@@ -107,6 +107,21 @@ try{
   const R1=swing(0,true);tm.aimVx=R1&&+R1.vx.toFixed(2);tm.moved=R1&&+Math.abs(R1.x-50).toFixed(1);
   save.opts.assist=true;tm.assist=avg(0);save.opts.assist=false;
   startMatch('friendly',0,2);for(let i=0;i<12;i++)habAdd(85,'drive');tm.tip=habTip();out.timing=tm;
+  // versao 38: janela do anel, aprendizado do atraso, resumo e qualidade automatica
+  const v8={};save.tc=null;startMatch('friendly',0,1.5);const hh=P[0];
+  v8.win=[0,1,2,undefined].map(r=>{save.opts.ring=r;return timeWin(hh)});
+  for(let i=0;i<60;i++)timeNote(hh,-3+(i%3-1));v8.comp=+timeComp().toFixed(2);v8.fix=[timeFix(hh,-3),timeFix(hh,0),timeFix(hh,3),+timeFix(hh,-8).toFixed(1)];
+  for(let i=0;i<80;i++)timeNote(hh,-7);v8.max=timeComp();v8.rival=timeFix(P[2],-3);
+  save.opts.assist=true;v8.assist=timeComp();save.opts.assist=false;
+  /* jogador que solta sempre atrasado: a qualidade sobe depois de aprender */
+  save.opts.ring=0;save.tc=null;const q0=avg(-4);save.tc={n:50,m:-3};v8.q=[q0,avg(-4)];save.tc={n:0,m:0};delete save.opts.ring;
+  startMatch('friendly',0,1.5);mstReset();const sm=(w,why,who,t,str)=>{st='play';lastHitter=who;lastShot={type:t,q:.6};P[0].stress=str;point(w,why);games=[0,0];pts=[0,0]};
+  sm(1,'FORA!',P[0],'drive',.6);sm(1,'NA REDE',P[0],'drive',.1);sm(1,'DUPLA FALTA',P[0],'serve',0);sm(0,'WINNER!',P[0],'bandeja',0);prevHit={p:P[0],t:'bandeja'};sm(0,'FORA!',P[2],'lob',0);sm(0,'WINNER!',P[0],'drive',0);
+  v8.sum=[mst.fo,mst.nf,JSON.stringify(mst.gain)];
+  mode='game';paused=false;document.hidden=false;save.opts.qual=0;perfReset();const lv=[],run=(ms,busy,sec)=>{for(let i=0;i<sec*1000/ms;i++)perfTick(ms,busy);lv.push(perfLv)};
+  run(16.7,4,10);run(26,16,5);run(26,16,40);run(16.7,4,12);run(33.3,4,20);let flips=0,pl=perfLv;for(let i=0;i<60*300;i++){perfTick(perfLv<2?24:16.7,perfLv<2?15:5);if(perfLv!==pl){flips++;pl=perfLv}}
+  v8.perf=lv;v8.flips=flips;save.opts.qual=2;perfReset();v8.leve=perfLv;save.opts.qual=1;perfReset();run(40,30,20);v8.alta=perfLv;save.opts.qual=0;perfReset();
+  v8.opts=OPT_ORD.slice().sort((a,b)=>a-b).join();out.v38=v8;
   // golpes conquistados e habilidades
   const kk={};enterDemo();const s0=clone(save.slots);
   beginCreate(0);save.me.name='TESTE';startPts=0;finishCreate();
@@ -140,6 +155,37 @@ try{
     leaveSlot();const sl=save.slots[0];delete sl.car.items;sl.prof.me.eq={top:'naoexiste'};sl.car.trophies=[{c:'CH',city:'QUARAI',s:1}];enterSlot(0);startMatch('friendly',3,1);it.antiga=!!car.items&&car.items.tk===1&&P[0].gear===null;
     leaveSlot();it.semCar=grantItem('cap2');save.slots=s0;store();enterDemo()}
   out.itens=it;
+  // versao 39: capitulos, chefes e rival em varias temporadas
+  const v9={err:[]};enterDemo();const s9=clone(save.slots);
+  const strip=()=>{const n=Math.min(car.sp[0],car.rv.k);const ps=car.teams.slice(n).flat();car.teams.length=n;car.players.length=Math.min(...ps);delete car.sp;delete car.rv;delete car.chap;for(const k in car.h2h)if(+k>=n)delete car.h2h[k];if(car.bpt)for(const k in car.bpt)if(+k>=n)delete car.bpt[k];car.tour=null};
+  const flush=()=>{chPrev='';let g=0;while(g++<8){mode='career';chapTick();if(mode==='career')break;if(mode==='ccapout')car.chap.out=null;else if(mode==='ccapin')car.chap.intro=0;else if(mode==='crivend')car.rv.end=2}if(g>7)v9.err.push('tela presa')};
+  const season=edge=>{for(let w=0;w<20;w++){flush();defaultPick();const W_=weekInfo();
+      if(car.inj===0&&eligible()&&car.money>=W_.cost&&car.cond>45){enterTour();const cu=car.tour.cur.filter(k=>k!==-2);if(new Set(cu).size!==cu.length||!cu.includes(-1))v9.err.push('chave invalida');let g=0;
+        while(car.tour.alive&&g++<9){const k=tourOpp(),win=k===-2||Math.random()<1/(1+Math.exp(-(teamSk(-1)+edge-teamSk(k))*1.6));games=win?[2,1]:[1,2];gainSpread(win?.75:.45);tourMatchDone(win,true)}
+        if(car.tour.alive)v9.err.push('torneio preso');if(intvKind(car.tour)==='rvw'){startInterview();if(intv){answerInterview(1);intv=null}}nextWeek('played')}
+      else nextWeek(car.inj>0?'inj':w%2&&car.money>400?'train':'rest');
+      if(!isFinite(car.money)||!PL_(car.partner)||car.sp.concat(car.rv.k).some(k=>car.free.includes(car.teams[k][0])))v9.err.push('estado invalido');
+      if(mode==='cseason')break}
+    flush();newSeason();flush()};
+  const novo=()=>{beginCreate(0);save.me.name='TESTE';startPts=0;finishCreate();car.needOffer=false;return car.chap.n+' '+car.chap.intro};
+  const gifts=[];let chs=[];const ends=[];
+  for(let r=0;r<4;r++){v9.novo=novo();const seen=[];for(let q=0;q<16&&car.chap.n<6;q++){const a=car.chap.n;season(.7);if(car.chap.n<a)v9.err.push('capitulo voltou');seen.push(car.chap.n)}chs.push(seen.join(''));ends.push(car.chap.n);
+    v9.rv=[car.rv.w,car.rv.l,car.rv.end];if(car.chap.n>5)season(.7)}
+  v9.chs=chs;v9.max=Math.max(...ends);v9.min=Math.min(...ends);
+  novo();for(let q=0;q<16&&car.chap.n<6;q++)season(2.5);v9.forte=car.chap.n;v9.fim=car.rv.end;
+  /* sem ganhar nada, a carreira segue e o capitulo espera */
+  novo();for(let q=0;q<4;q++)season(-3);v9.fraco=car.chap.n;
+  /* carreiras antigas salvas sem os campos novos */
+  const old=(fn)=>{novo();car.chap.intro=0;season(0);strip();fn();const m0=car.money,j=clone(save.slots[0]);leaveSlot();save.slots[0]=j;enterSlot(0);kind='car';const n=car.chap.n,m1=car.money;flush();chapCheck();const o=[n,car.chap.n,m1-m0,car.money-m0,car.teams.length,!!car.rv];for(let q=0;q<2;q++)season(.3);return o};
+  const T=(c,n)=>Array.from({length:n},()=>({c,city:'X',s:1}));
+  v9.old=[old(()=>{car.trophies=[];car.circ='BR';car.bptFinal=0;car.bpt={}}),old(()=>{car.trophies=T('CH',2);car.circ='BR';car.bptFinal=20;car.bpt={}}),old(()=>{car.trophies=T('MS',2);car.circ='BR';car.bptFinal=3}),old(()=>{car.trophies=[];delete car.circ;delete car.bpt;delete car.age;delete car.pmor}),old(()=>{car.trophies=T('GO',2);car.circ='EU';car.myPts=30000}),old(()=>{car.trophies=T('MA',2);car.circ='EU';car.myPts=99999;PL_(car.partner).pts=90000})];
+  /* chefes: estilos diferentes em quadra e ponto fraco que pesa */
+  const mix={};for(let n=1;n<=5;n++){novo();car.chap.n=n;car.chap.g={};car.tour=null;kind='car';startMatch('car',pairObj(car.sp[n-1]),BOSS[n].sk);const o=pairObj(car.sp[n-1]);const c={},use=P[2].style;
+    let k=0;for(let i=0;i<1500;i++){const p=P[2],o1=P[0],o2=P[1];st='play';p.x=30;p.y=i%2?NET-22:NET-65;p.dive=0;p.vx=p.vy=0;p.stam=1;o1.y=NET+(i%3?70:25);o2.y=NET+(i%3?70:25);b.x=33;b.y=p.y+3;b.z=[6,18,21][i%3];b.vx=0;b.vy=-1;b.bounces=1;b.serving=false;b.offWall=false;b.lastTeam=0;lastHitter=P[0];lastShot={team:0,type:'drive',q:.6};aiHit(p);c[lastShot.type]=(c[lastShot.type]||0)+1}
+    mix[n]={boss:o.boss,use,over:(c.smash||0)+(c.rulo||0),vib:c.vibora||0,lob:c.lob||0}}
+  v9.mix=mix;v9.rest=Object.keys(STY).every(k=>STY[k].ue===styUe[k])&&STY.b1.pow===-.16;
+  novo();car.chap.intro=0;enterTour();v9.semi=(()=>{const t=car.tour,B=t.cur.length/4,me=t.cur.indexOf(-1),k=t.cur.indexOf(car.sp[0]);return t.boss===car.sp[0]&&(Math.floor(me/B)^1)===Math.floor(k/B)})();
+  leaveSlot();save.slots=s9;store();out.v39=v9;
   // ralis da demonstração
   enterDemo();let hits=0,points=0;const oh=doHit,op=point;
   for(let i=0;i<30000;i++){const lt=b.lastTeam,bn=st;stepGame();if(st==='point'&&bn==='play')points++}
@@ -170,6 +216,11 @@ with tempfile.TemporaryDirectory() as td:
             for li,v in o['lessons'].items():check(f'escola: lição {int(li)+1}',v['ok'],json.dumps(v['st_']))
             t2=o['timing'];check('golpe no tempo: limpo > cedo/tarde',t2['good']>.8 and t2['early']<t2['good']-.15 and t2['late']<t2['good']-.2 and .5<t2['assist']<t2['good'],json.dumps(t2))
             check('mira nao arrasta o jogador',t2['aimVx']>.25 and t2['moved']<4,json.dumps(t2));check('rival le quem repete',t2['tip']=='ESPERAM NA DIREITA',str(t2['tip']))
+            v=o['v38'];check('anel: curto < normal (atual) < longo',v['win'][0]<v['win'][1]==3.6==v['win'][3]<v['win'][2],str(v['win']))
+            check('atraso do toque: aprende, limita a 3 e melhora o golpe',-3<=v['comp']<-2.5 and abs(v['fix'][0])<.1 and v['fix'][1]==0 and v['fix'][2]==3 and v['max']==-3 and v['rival']==-3 and v['assist']==0 and v['q'][1]>v['q'][0]+.02,json.dumps(v))
+            check('resumo da partida',v['sum']==[1,2,'{"bandeja":2,"drive":1}'],str(v['sum']))
+            check('qualidade automatica: desce, volta e nao pisca',v['perf'][0]==0 and v['perf'][1]>=1 and v['perf'][2]==3 and v['perf'][3]<3 and v['flips']<=14 and v['leve']==3 and v['alta']==0,str([v['perf'],v['flips'],v['leve'],v['alta']]))
+            check('opcoes: 16 itens sem repetir',v['opts']==','.join(str(i) for i in range(16)),v['opts'])
             k=o['skills'];check('golpes conquistados e habilidades',k['novo']=='contra,chiquita,bajada,vibora,rulo' and k['amistoso']=='vibora' and k['semVibora']=='smash' and k['aprende'] and k['comVibora']=='vibora' and k['custo']==2000 and k['nivel']==3 and k['pend']==1 and k['escolhe'] and not k['repete'] and k['ativa'] and not k['foraAmistoso'] and k['antiga'] and k['ids']==24,json.dumps(k))
             q=o['itens'];T=lambda *k:all(q[x] is True for x in k)
             check('itens: catalogo coerente',q['cat']==q['ids'] and q['cat']>=60 and T('kitSlots','cidades','nomes','traco'),json.dumps(q))
@@ -178,6 +229,10 @@ with tempfile.TemporaryDirectory() as td:
             check('itens: equipar aparece na partida',T('veste','duo') and q['naoTem'] is False and q['bonus']==3 and q['rk']=='[0]0')
             check('itens: grantItem vale uma vez',q['gi']=='true,false,false,1,true' and q['semCar'] is False,q['gi'])
             check('itens: carreira antiga abre',T('antiga'));check('itens: times com cores distintas',q['contraste']==0,str(q['contraste']))
+            n=o['v39'];check('capitulos: varias temporadas avancam sem travar',not n['err'] and n['novo']=='1 1' and n['forte']==6 and n['fim']==2 and n['min']>=3 and n['fraco']==1,json.dumps({k:n[k] for k in['err','chs','rv','forte','fraco']}))
+            ol=n['old'];check('carreira antiga entra no capitulo certo, sem premio retroativo',[x[0] for x in ol]==[1,2,3,3,4,5] and all(x[0]==x[1] and x[2]==0 and x[3]==0 and x[5] and x[4]==85 for x in ol),str(ol))
+            m=n['mix'];check('chefes jogam diferente',all(m[str(i)]['boss']==i and m[str(i)]['use']=='b%d'%i for i in range(1,6)) and m['3']['over']>2.5*m['1']['over'] and m['2']['lob']>1.5*m['3']['lob'] and m['4']['vib']>2*m['3']['vib'] and n['rest'],json.dumps(m))
+            check('chefe no lugar marcado da chave',n['semi'],str(n['semi']))
             check('demonstração: pontos acontecem',o['demo']['points']>20,f"{o['demo']['points']} pontos em 30000 quadros")
 
 # ---------- 3. navegador ----------
@@ -185,7 +240,7 @@ try:
     from playwright.sync_api import sync_playwright
 except ImportError:
     check('navegador',False,'playwright não instalado');sys.exit(1)
-EXPOSE="enterDemo();applyScreen();window.__T={award:(a,w)=>award(a,w),reveal:()=>revealNext(true),get mode(){return mode},setMode:m=>{mode=m;cur=0},P,b,pad1,save,set st(v){st=v},get st(){return st},startMatch,beginCreate,finishCreate,get car(){return car},enterTour,offerContract,startTrain,applyBtn,shareCard,get sharing(){return sharing},set paused(v){paused=v},applyScreen,packSave,unpackSave,startChallenge,buildCrowd,setCourt:i=>{save.opts.court=i;buildCrowd()},COURTS,startFly,get fly(){return fly},set rkBpt(v){rkBpt=v},set calMap(v){calMap=v},startInterview,answerInterview,cityScene,NATC,EUC,get games(){return games},set games(v){games=v},point:(w,y)=>point(w,y),get msg(){return msg}};"
+EXPOSE="enterDemo();applyScreen();window.__T={award:(a,w)=>award(a,w),reveal:()=>revealNext(true),get mode(){return mode},setMode:m=>{mode=m;cur=0},P,b,pad1,save,set st(v){st=v},get st(){return st},startMatch,beginCreate,finishCreate,get car(){return car},enterTour,offerContract,startTrain,applyBtn,shareCard,get sharing(){return sharing},set paused(v){paused=v},applyScreen,packSave,unpackSave,startChallenge,buildCrowd,setCourt:i=>{save.opts.court=i;buildCrowd()},COURTS,startFly,get fly(){return fly},set rkBpt(v){rkBpt=v},set calMap(v){calMap=v},startInterview,answerInterview,openChap,chapTick,vs:k=>{vsOpp=k},cityScene,NATC,EUC,get games(){return games},set games(v){games=v},point:(w,y)=>point(w,y),get msg(){return msg}};"
 td=tempfile.mkdtemp()
 try:
     for n in ['manifest.webmanifest','sw.js']:shutil.copy(os.path.join(ROOT,n),td)
@@ -239,6 +294,8 @@ try:
             n0=len(errs);pg.evaluate(f"__T.setMode('{m}')");pg.wait_for_timeout(120)
             if len(errs)>n0:bad.append(m+': '+errs[-1][:80])
         steps=[('contrato',"__T.offerContract()"),('pre-jogo',"__T.enterTour();__T.setMode('ctour')"),('voo',"__T.startFly()"),('voo chegada',"__T.fly.t=160"),('mapa bpt',"__T.setMode('ccal');__T.calMap=true"),('entrevista',"__T.car.tour.champ=-1;__T.car.tour.injured=false;__T.startInterview()"),('resposta',"__T.answerInterview(0)"),('ranking bpt',"__T.setMode('crank');__T.rkBpt=true"),
+               ('faixa do capitulo',"__T.car.chap.intro=0;__T.setMode('career')"),('capitulos',"__T.openChap()"),('abertura',"__T.car.chap.intro=1;__T.setMode('career')"),
+               ('confronto chefe',"__T.car.chap.intro=0;__T.vs(__T.car.sp[0]);__T.setMode('cvs')"),('confronto rival',"__T.vs(__T.car.rv.k);__T.setMode('cvs')"),('conclusao',"__T.car.chap.out={n:1,cash:4000,hap:3,xs:1,xc:800};__T.setMode('career')"),('desfecho',"__T.car.chap.out=null;__T.car.rv.city='PARIS';__T.setMode('crivend')"),
                ('cenas das cidades',"[...__T.NATC,...__T.EUC].forEach(e=>{__T.cityScene(e[0],8,100);if(e[2])__T.cityScene(e[2],8,100)})"),('fim de torneio',"__T.setMode('cdone')"),
                ('revelacao',"__T.setMode('career');__T.award('rio','CAMPEAO EM RIO')"),('revelacao aberta',"if(__T.mode!=='cprize')throw 'nao abriu: '+__T.mode"),('equipar o premio',"__T.reveal()"),('volta',"if(__T.mode!=='career'||__T.save.me.eq.top!=='rio')throw 'nao equipou: '+__T.mode"),('aposentadoria',"__T.car.retired=true;__T.setMode('cretire')"),('escola',"__T.startTrain(0)"),('pausa',"__T.paused=true")]
         for nm,code in steps:

@@ -216,7 +216,7 @@ function drawTabWeek(){
   uT('QUIMICA',14,336,WHITE);uBar(110,336,140,car.chem,'#b05cff');uT(PL_(car.partner).n.split(' ')[0].slice(0,6),306,334,MUT,'right');
   const tiles=[['cal','AGENDA',()=>{mode='ccal';cur=Math.min(car.week,SEASON_W-1)}],['rank','RANKING',()=>{mode='crank';rkBpt=car.circ==='BR';rkOff=rkBpt?Math.max(0,bptPos()-8):Math.max(0,myRank()-8)}],['pair','DUPLA',()=>{mode='cpartner';cur=0}],
     ['team','EQUIPE',()=>{mode='cteam';cur=0}],['evo','EVOLUCAO',()=>openSkills()],['news','NOTICIAS',()=>{uiRet='career';mode='cnews'}]];
-  tiles.forEach(([ic,lab,fn],i)=>{const x=6+(i%3)*105,y=354+Math.floor(i/3)*70,f=uiHit('t'+lab,x,y,98,64,fn);uPanel(x,y,98,64,'#1a2254','#3a4488');uIcon(ic,x+33,y+8,2);uT(lab,x+49,y+48,WHITE,'center');if(lab==='EVOLUCAO'){const n=pendPerks()+pendLearn();if(n)badge(x+76,y+6,n)}if(f)uFocus(x,y,98,64)});
+  tiles.forEach(([ic,lab,fn],i)=>{const x=6+(i%3)*105,y=376+Math.floor(i/3)*56,f=uiHit('t'+lab,x,y,98,52,fn);uPanel(x,y,98,52,'#1a2254','#3a4488');uIcon(ic,x+33,y+3,2);uT(lab,x+49,y+39,WHITE,'center');if(lab==='EVOLUCAO'){const n=pendPerks()+pendLearn();if(n)badge(x+76,y+6,n)}if(f)uFocus(x,y,98,52)});
   carEnsure();const msg=car.msg||(car.news[0]&&car.news[0].t)||'';uT(msg.slice(0,36),160,490,BLU,'center');
 }
 function drawTabHome(){

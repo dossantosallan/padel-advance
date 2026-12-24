@@ -61,7 +61,7 @@ buildCourtHD=function(C){
 /* sombras: uma por refletor, apontando para longe da luz */
 const _drawPlayerHD=drawPlayerHD;
 drawPlayerHD=function(p,X,Y){
-  if(p.dive<=0&&!COURTS[save.opts.court].roof)hi(()=>{const x2=X*2,y2=Y*2;cx.fillStyle='rgba(4,8,30,.13)';
+  if(p.dive<=0&&perfLv<1&&!COURTS[save.opts.court].roof)hi(()=>{const x2=X*2,y2=Y*2;cx.fillStyle='rgba(4,8,30,.13)';
     for(const[lx,ly]of LAMPS){const[sx,sy]=P2(lx,ly,0),dx=x2-sx,dy=y2-sy,dd=Math.hypot(dx,dy)||1,len=clamp(10+1800/dd,10,22);
       cx.save();cx.translate(x2,y2);cx.rotate(Math.atan2(dy,dx));cx.beginPath();cx.ellipse(len*.5,0,len*.6,4.2,0,0,Math.PI*2);cx.fill();cx.restore()}});
   return _drawPlayerHD(p,X,Y);
@@ -70,10 +70,10 @@ drawPlayerHD=function(p,X,Y){
 const _drawBallHD=drawBallHD;
 drawBallHD=function(){
   const[sx,sy]=proj(b.x,b.y,b.z);
-  if(sy>=33)hi(()=>{const X=sx*2,Y=sy*2-2,gl=cx.createRadialGradient(X,Y,0,X,Y,10);gl.addColorStop(0,'rgba(230,255,80,.45)');gl.addColorStop(1,'rgba(230,255,80,0)');cx.fillStyle=gl;cx.fillRect(X-10,Y-10,20,20);
+  if(sy>=33&&perfLv<3)hi(()=>{const X=sx*2,Y=sy*2-2,gl=cx.createRadialGradient(X,Y,0,X,Y,10);gl.addColorStop(0,'rgba(230,255,80,.45)');gl.addColorStop(1,'rgba(230,255,80,0)');cx.fillStyle=gl;cx.fillRect(X-10,Y-10,20,20);
     if(b.z>8&&b.z<60&&!b.out){const[gx,gy]=P2(b.x,b.y,0);cx.fillStyle='rgba(255,255,255,.28)';for(let y=gy-2;y>Y+4;y-=4)cx.fillRect(Math.round(gx),Math.round(y),1,2)}});
   _drawBallHD();
 };
 /* vinheta nas bordas da tela */
 const _drawWorld=drawWorld;
-drawWorld=function(){_drawWorld();hi(()=>{const v=cx.createRadialGradient(HW/2,HH/2,HH*.3,HW/2,HH/2,HH*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,12,.4)');cx.fillStyle=v;cx.fillRect(0,0,HW,HH)})};
+drawWorld=function(){_drawWorld();if(perfLv<2)drawVignette()};

@@ -130,23 +130,25 @@ function update(){
       if(back()||prs(menu,'start')){store();if(nextAfterPlayer==='career'&&car){mode='career';cur=6}else enterDemo()}
       break;
     case 'options':{
-      nav(14);const dv=prs(menu,'right')-prs(menu,'left')||(prs(menu,'a')?1:0);
-      if(cur===13&&dv){save.opts.assist=!save.opts.assist;store();sfx.ui()}
-      else if(cur===12&&dv){save.opts.spr=rigOn()?'px':save.opts.spr==='px'?false:true;for(const k in UIC)delete UIC[k];store();sfx.ui()}
-      else if(cur===10&&dv){save.opts.timing=!save.opts.timing;store();sfx.ui()}
-      else if(cur===11&&dv){save.opts.crowd=!save.opts.crowd;applyLook();buildCrowd();store();sfx.ui()}
-      else if(cur===9){if(prs(menu,'a')){mode='backup';cur=0;sfx.ui()}}
+      nav(OPT_ORD.length);const sel=OPT_ORD[cur],dv=prs(menu,'right')-prs(menu,'left')||(prs(menu,'a')?1:0);
+      if(sel===14&&dv){save.opts.ring=(ringOpt()+3+dv)%3;store();sfx.ui()}
+      else if(sel===15&&dv){save.opts.qual=((save.opts.qual||0)+3+dv)%3;perfReset();store();sfx.ui()}
+      else if(sel===13&&dv){save.opts.assist=!save.opts.assist;store();sfx.ui()}
+      else if(sel===12&&dv){save.opts.spr=rigOn()?'px':save.opts.spr==='px'?false:true;for(const k in UIC)delete UIC[k];store();sfx.ui()}
+      else if(sel===10&&dv){save.opts.timing=!save.opts.timing;store();sfx.ui()}
+      else if(sel===11&&dv){save.opts.crowd=!save.opts.crowd;applyLook();buildCrowd();store();sfx.ui()}
+      else if(sel===9){if(prs(menu,'a')){mode='backup';cur=0;sfx.ui()}}
       else if(dv){
         const o=save.opts;sfx.ui();
-        if(cur===0){o.court=(o.court+COURTS.length+dv)%COURTS.length;buildCrowd()}
-        else if(cur===1)setCam(1-o.cam);
-        else if(cur===6){o.full=!o.full;applyScreen()}
-        else if(cur===2)o.golden=!o.golden;
-        else if(cur===3)o.marker=!o.marker;
-        else if(cur===4){o.btn=(o.btn+BTNS.length+dv)%BTNS.length;applyBtn()}
-        else if(cur===5){o.sound=!o.sound;unlock();if(o.sound)beep(660,.05)}
-        else if(cur===7){o.music=!o.music;unlock()}
-        else if(cur===8){o.tips=!o.tips;if(o.tips)save.tipsSeen={}}
+        if(sel===0){o.court=(o.court+COURTS.length+dv)%COURTS.length;buildCrowd()}
+        else if(sel===1)setCam(1-o.cam);
+        else if(sel===6){o.full=!o.full;applyScreen()}
+        else if(sel===2)o.golden=!o.golden;
+        else if(sel===3)o.marker=!o.marker;
+        else if(sel===4){o.btn=(o.btn+BTNS.length+dv)%BTNS.length;applyBtn()}
+        else if(sel===5){o.sound=!o.sound;unlock();if(o.sound)beep(660,.05)}
+        else if(sel===7){o.music=!o.music;unlock()}
+        else if(sel===8){o.tips=!o.tips;if(o.tips)save.tipsSeen={}}
         store();
       }
       if(back()||prs(menu,'start')){if(optRet){optRet=null;mode='career'}else enterDemo()}
@@ -271,8 +273,8 @@ function update(){
       break;
     case 'backup':
       nav(3);
-      if(prs(menu,'a')||prs(menu,'start')){sfx.ui();if(cur===0)openExport();else if(cur===1)openImport();else{mode='options';cur=9}}
-      else if(back()){mode='options';cur=9}
+      if(prs(menu,'a')||prs(menu,'start')){sfx.ui();if(cur===0)openExport();else if(cur===1)openImport();else{mode='options';cur=OPT_ORD.indexOf(9)}}
+      else if(back()){mode='options';cur=OPT_ORD.indexOf(9)}
       break;
     case 'cmore':
       nav(4);
