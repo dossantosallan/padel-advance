@@ -78,7 +78,7 @@ function joyUp(e){
   joy=null;dp.left=dp.right=dp.up=dp.down=0;['joyB','joyK'].forEach(i=>document.getElementById(i).style.display='none');
 }
 /* guia discreta do analógico durante a partida */
-let tovState='';function tovMode(){const s=['career','ctw','cdeco','cgar'].includes(mode)?'ui':mode==='game'?'game':'menu';if(s!==tovState&&tov){tovState=s;tov.dataset.m=s}}
+let tovState='';function tovMode(){const s=['career','ctw','cdeco','cgar','csk'].includes(mode)?'ui':mode==='game'?'game':'menu';if(s!==tovState&&tov){tovState=s;tov.dataset.m=s}}
 let joyGShown=null;function joyGuide(){tovMode();try{const v=mode==='game'&&!paused&&!joy&&document.body.classList.contains('full');if(v===joyGShown)return;joyGShown=v;const g=document.getElementById('joyG');if(g)g.style.display=v?'block':'none'}catch(_){}}
 /* ---------- editor dos controles ---------- */
 function openCtlEditor(){

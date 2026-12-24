@@ -7,12 +7,12 @@ let shotN=0;
 /* quando a bola chega ao ponto ideal, se o jogador ficar onde está: {t0,t,end} em quadros */
 function idealEta(h){
   if(!canHit(h))return null;
-  const s={x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,w:b.w,sv:b.sv,spin:b.spin,kickV:b.kickV,out:b.out,corner:b.corner||0},zm=22+.8*attrOf(h).top;
+  const s={x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,w:b.w,sv:b.sv,spin:b.spin,kickV:b.kickV,out:b.out,corner:b.corner||0},zm=zmOf(h),rc=rcOf(h);
   let bn=b.bounces,t0=-1,best=-1,bc=1e9,end=-1;const rm=rmOf(h),tm=h.team===0?1:-1;
   for(let t=0;t<46;t++){
     if(t>0){let stop=false;physics(s,e=>{if(e==='floor'){if(sideOf(s.y)!==h.team&&bn===0)stop=true;bn++}if(e==='out')stop=true});if(stop||bn>1)break}
     if(sideOf(s.y)!==h.team||(b.mustBounce&&bn===0))continue;
-    const lat=(s.x-h.x)*rm,dep=(s.y-h.y)*tm,ok=s.z<=zm&&Math.hypot(lat/(lat>=0?14:11),dep/12)<=1;
+    const lat=(s.x-h.x)*rm,dep=(s.y-h.y)*tm,ok=s.z<=zm&&Math.hypot(lat/(lat>=0?14:11),dep/12)<=rc;
     if(!ok){if(t0>=0)break;continue}
     if(t0<0)t0=t;end=t;
     const c=Math.abs(dep+1)+Math.max(0,Math.abs(lat)-7)*.7;if(c<bc){bc=c;best=t}
@@ -20,16 +20,18 @@ function idealEta(h){
   return t0<0?null:{t0,t:best,end};
 }
 /* erro de tempo (quadros) → qualidade 0 a 1; precisão alarga a janela */
-const timeQ=(h,err)=>1-clamp((Math.abs(err)-3.6)/(6.5+1.1*attrOf(h).pre),0,1);
+const timeWin=h=>3.6+(h===P[0]&&perk('relogio')?2.4:0);
+const timeQ=(h,err)=>1-clamp((Math.abs(err)-timeWin(h))/(6.5+1.1*attrOf(h).pre),0,1);
 /* mira contínua: -2 a 2 → largura da quadra */
 const aimX=a=>{const m=Math.abs(a),s=Math.sign(a);return 50+s*(m<=1?m*22:22+(m-1)*18)};
 /* quanto o golpe sai forçado: esticado, correndo, bola rápida, baixa, cansaço (0 a 1) */
 function stressOf(p){
   const lat=(b.x-p.x)*rmOf(p),dep=depthOf(p),ext=Math.hypot(lat/(lat>=0?14:11),dep/12),mv=Math.hypot(p.vx||0,p.vy||0),inS=Math.hypot(b.vx,b.vy);
-  return clamp(.5*Math.max(0,(ext-.5)/.5)+.42*clamp((mv-.25)/.75,0,1)+.24*clamp((inS-1.5)/1.8,0,1)+(b.z<3&&b.bounces?.1:0)+.3*Math.max(0,.75-p.stam)+(b.serving||!lastHitter||lastHitter.team===p.team||lastShot.type==='serve'?0:((lastShot.q||.58)-.58)*(isHuman(lastHitter)?.85:.35)),0,1);
+  return clamp(.5*Math.max(0,(ext-.5)/.5)*(p===P[0]&&perk('muralha')?.45:1)+(lastHitter&&lastHitter.team!==p.team&&!b.serving&&lastShot.hv||0)+.42*clamp((mv-.25)/.75,0,1)+.24*clamp((inS-1.5)/1.8,0,1)+(b.z<3&&b.bounces?.1:0)+.3*Math.max(0,.75-p.stam)+(b.serving||!lastHitter||lastHitter.team===p.team||lastShot.type==='serve'?0:((lastShot.q||.58)-.58)*(isHuman(lastHitter)?.85:.35)),0,1);
 }
 /* que golpe sai agora, com a bola nesta altura */
-function humanType(h,z,wall){
+function humanType(h,z,wall){const t=humanWant(h,z,wall);return h===P[0]?allowShot(t):t}
+function humanWant(h,z,wall){
   const C=h.ctrl.cur,deepPos=Math.abs(h.y-NET)>55;
   if(wall&&z>9&&deepPos&&h.ctype==='a'&&!C.up)return'bajada';
   if(z>16)return h.ctype==='b'?'bandeja':C.up?'vibora':C.down?'rulo':'smash';
@@ -57,12 +59,13 @@ function drawAimHD(){
 /* anel na bola: fecha conforme ela chega; verde = solte */
 function drawTimingHD(){
   const h=P[0];if(!isHuman(h)||!h.charging||st!=='play'||!h.eta||save.opts.timing===false||assistOn()||!canHit(h))return;
-  const e=h.eta.t-REL_T,[x,y0]=P2(b.x,b.y,b.z),y=y0-2,good=Math.abs(e)<=4,r=5+clamp(e,0,26)*.95;
+  const e=h.eta.t-REL_T,[x,y0]=P2(b.x,b.y,b.z),y=y0-2,good=Math.abs(e)<=Math.round(timeWin(h)),r=5+clamp(e,0,26)*.95;
   hi(()=>{cx.lineWidth=4;cx.strokeStyle='rgba(5,7,26,.6)';cx.beginPath();cx.arc(x,y,r+2,0,7);cx.stroke();cx.lineWidth=2;cx.strokeStyle=good?GRN:e>4?'#ffffff':RED;cx.beginPath();cx.arc(x,y,r+2,0,7);cx.stroke()});
 }
 /* ---- controle do jogador ---- */
 const DIRS=['left','right','up','down'];
 function trackDirs(h,C){const d=h.dirT||(h.dirT={left:0,right:0,up:0,down:0});for(const k of DIRS)d[k]=C[k]?d[k]+1:0}
+const chRate=h=>(h===P[0]&&perk('curto')?1.35:1)/(44-2*attrOf(h).for);
 function armShot(h,C,isA,isServer){
   h.charging=true;h.charge=0;h.ctype=isA?'a':'b';h.lastD=1e9;h.hand=handFor(h);h.aim=0;h.lateC=0;h.eta=null;h.rel=0;h.relWait=0;
   /* seta que já vinha apertada continua sendo corrida; seta nova, com o golpe armado, é mira */
@@ -76,8 +79,8 @@ function strike(h,err,contra){
 function stepStroke(h,C){
   const ok=canHit(h);
   if(h.charging){
-    h.charge=Math.min(1,h.charge+1/(44-2*attrOf(h).for));h.hand=handFor(h);
-    if(h.ctype==='b'&&C.down&&b.bounces>0&&toMyWall(h)&&ok){h.eta=null;if(reachInfo(h,1)===1&&depthOf(h)>2){strike(h,0,true);return true}}
+    h.charge=Math.min(1,h.charge+chRate(h));h.hand=handFor(h);
+    if(h.ctype==='b'&&C.down&&b.bounces>0&&toMyWall(h)&&ok&&(h!==P[0]||shotOk('contra'))){h.eta=null;if(reachInfo(h,1)===1&&depthOf(h)>2){strike(h,0,true);return true}}
     else{
       const e=h.eta=idealEta(h),inR=ok&&reachInfo(h,1)===1;
       if(e){const zz=e.t;h.expZ=b.z+b.vz*zz-.5*G*zz*zz}
@@ -110,6 +113,7 @@ const habShare=k=>k==='lob'?hab.lob/Math.max(.01,1-Math.pow(.86,hab.n)):hab[k]/M
 function readRivals(tx,type){
   if(twoP||demo||kind==='train')return;
   const z=tx<38?'l':tx>62?'r':'c',sh=type==='lob'?habShare('lob'):habShare(z),R_=P.filter(q=>q.team===1);
+  if(perk('disfarce')){for(const q of R_)q.readDelay=Math.round(q.readDelay*1.3+3);habAdd(tx,type);return}
   if(hab.n>=6){const s=sk(R_[0]),th=.72-.05*s;
     if(sh>th&&z!=='c'||type==='lob'&&sh>th){for(const q of R_){q.readDelay=Math.round(q.readDelay*.3);q.readErr.x*=.3;q.readErr.y*=.3}
       const q=R_.reduce((a,c)=>Math.abs(c.x-tx)<Math.abs(a.x-tx)?c:a);if(Math.random()<.5){q.lbl='LEU!';q.lblT=34}}

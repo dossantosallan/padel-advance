@@ -15,7 +15,7 @@ for(const k in save.attr)save.attr[k]=Math.max(save.attr[k],55);
 let creatingSlot=null,slotMode='load',slotConfirm=false,lvlUps=[],startPts=20;
 const START_BASE=40,START_MAX=55;
 function syncSlot(){if(save.active==null||!car)return;save.slots[save.active]={prof:profSnap(),car}}
-function enterSlot(i){save.base=profSnap();const s=save.slots[i];profApply(s.prof);car=save.car=s.car;save.active=i;carEnsure();depthEnsure();if(!car.prog){car.prog={vel:0,for:0,pre:0,top:0};car.focus='pre'}store()}
+function enterSlot(i){save.base=profSnap();const s=save.slots[i];profApply(s.prof);car=save.car=s.car;save.active=i;carEnsure();depthEnsure();skillsEnsure();if(!car.prog){car.prog={vel:0,for:0,pre:0,top:0};car.focus='pre'}store()}
 function leaveSlot(){if(save.active!=null){syncSlot();if(save.base)profApply(save.base)}save.base=null;save.active=null;car=save.car=null;store()}
 function slotMeta(s){if(!s)return null;const c=s.car,p=s.prof;return{n:p.me.name||'?',season:c.season,week:c.week,titles:(c.trophies||[]).length,pts:c.myPts}}
 function beginCreate(i){
@@ -26,7 +26,7 @@ function beginCreate(i){
 function cancelCreate(){if(save.base)profApply(save.base);save.base=null;creatingSlot=null;store();mode='cmenu';cur=0}
 function finishCreate(){
   const i=creatingSlot;creatingSlot=null;
-  newCareer();depthEnsure();car.prog={vel:0,for:0,pre:0,top:0};car.focus=['vel','for','pre','top'].sort((a,c)=>save.attr[a]-save.attr[c])[0];
+  newCareer();depthEnsure();car.skl=newSkills();car.perks={};car.prog={vel:0,for:0,pre:0,top:0};car.focus=['vel','for','pre','top'].sort((a,c)=>save.attr[a]-save.attr[c])[0];
   save.slots[i]={prof:profSnap(),car};save.active=i;store();mode='career';cur=0;sfx.fanfare();
 }
 /* evolução: cada ponto de atributo custa mais que o anterior (0,3 no começo, ~3 perto de 99).
@@ -37,7 +37,8 @@ function gain(k,u){
   if(!car||!car.prog)return;
   car.prog[k]+=u;
   while(save.attr[k]<99&&car.prog[k]>=costAt(save.attr[k])){car.prog[k]-=costAt(save.attr[k]);save.attr[k]++;lvlUps.push(k);
-    if(save.attr[k]%5===0){pushNews(ATN[k]+' CHEGOU A '+save.attr[k]);car.msg=ATN[k]+' '+save.attr[k]+'!'}}
+    if(MARKS.includes(save.attr[k])){pushNews('NOVA HABILIDADE EM '+ATN[k]);car.msg='ESCOLHA UMA HABILIDADE!'}
+    else if(save.attr[k]%5===0){pushNews(ATN[k]+' CHEGOU A '+save.attr[k]);car.msg=ATN[k]+' '+save.attr[k]+'!'}}
   if(save.attr[k]>=99)car.prog[k]=0;
 }
 function gainSpread(u){for(const k of['vel','for','pre','top'])gain(k,u/4)}

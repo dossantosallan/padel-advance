@@ -29,7 +29,7 @@ function enterDemo(){
   pts=[0,0];games=[0,0];serveTeam=0;cur=0;setupServe();
 }
 function startMatch(k,oppId,skill,best3){
-  resetRules();mstReset();habReset();exclaim=null;lvlUps=[];
+  resetRules();mstReset();habReset();lockHint={};exclaim=null;lvlUps=[];
   kind=k;demo=false;twoP=k==='2p';opp=oppId;mode='game';paused=false;replay=null;replayPending=false;bo3=!!best3;sets=[0,0];
   pts=[0,0];games=[0,0];serveTeam=0;faults=0;partnerMode=['AUTO','AUTO'];
   setupTeams(oppId,skill);setAmb();rec.length=0;setupServe();sfx.game();
@@ -185,6 +185,7 @@ function update(){
       break;}
     case 'career':careerUIInput();break;
     case 'ctw':case 'cdeco':case 'cgar':subInput();break;
+    case 'csk':skillsInput();break;
     case 'ctrain':case 'cdrill':drillInput();break;
     case 'ctour':
       nav(3);

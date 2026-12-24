@@ -86,6 +86,7 @@ function tourMatchDone(win,sim){
   car.cond=clamp(car.cond-(sim?(cat.nat?4:7):(cat.nat?5:9))*happyDrain(),0,100);
   car.chem=Math.min(1,car.chem+.04);
   if(win){t.won++;save.wins++;partnerAfterWin();contractWin()}
+  if(sim)skillSim(win);
   t.mine=win?-1:tourOpp();
   playRound(t);
   let injured=false;

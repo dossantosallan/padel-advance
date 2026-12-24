@@ -215,8 +215,8 @@ function drawTabWeek(){
   uT('FELICIDADE',14,322,WHITE);uBar(110,322,196,happy()/100,'#ff7ab0');
   uT('QUIMICA',14,336,WHITE);uBar(110,336,140,car.chem,'#b05cff');uT(PL_(car.partner).n.split(' ')[0].slice(0,6),306,334,MUT,'right');
   const tiles=[['cal','AGENDA',()=>{mode='ccal';cur=Math.min(car.week,SEASON_W-1)}],['rank','RANKING',()=>{mode='crank';rkBpt=car.circ==='BR';rkOff=rkBpt?Math.max(0,bptPos()-8):Math.max(0,myRank()-8)}],['pair','DUPLA',()=>{mode='cpartner';cur=0}],
-    ['team','EQUIPE',()=>{mode='cteam';cur=0}],['evo','EVOLUCAO',()=>{mode='cevo';cur=['vel','for','pre','top'].indexOf(car.focus)}],['news','NOTICIAS',()=>{uiRet='career';mode='cnews'}]];
-  tiles.forEach(([ic,lab,fn],i)=>{const x=6+(i%3)*105,y=354+Math.floor(i/3)*70,f=uiHit('t'+lab,x,y,98,64,fn);uPanel(x,y,98,64,'#1a2254','#3a4488');uIcon(ic,x+33,y+8,2);uT(lab,x+49,y+48,WHITE,'center');if(f)uFocus(x,y,98,64)});
+    ['team','EQUIPE',()=>{mode='cteam';cur=0}],['evo','EVOLUCAO',()=>openSkills()],['news','NOTICIAS',()=>{uiRet='career';mode='cnews'}]];
+  tiles.forEach(([ic,lab,fn],i)=>{const x=6+(i%3)*105,y=354+Math.floor(i/3)*70,f=uiHit('t'+lab,x,y,98,64,fn);uPanel(x,y,98,64,'#1a2254','#3a4488');uIcon(ic,x+33,y+8,2);uT(lab,x+49,y+48,WHITE,'center');if(lab==='EVOLUCAO'){const n=pendPerks()+pendLearn();if(n)badge(x+76,y+6,n)}if(f)uFocus(x,y,98,64)});
   carEnsure();const msg=car.msg||(car.news[0]&&car.news[0].t)||'';uT(msg.slice(0,36),160,490,BLU,'center');
 }
 function drawTabHome(){
@@ -257,7 +257,7 @@ function careerUIInput(){
 /* ---------- parede de troféus ---------- */
 const TR_GROUPS=[['BPT NACIONAL',['CH','OP','MS','MF'],GRN],['GIRA EUROPEIA',['BR','SI','GO','P2'],BLU],['ELITE',['P1','MA','FI'],'#ff7ad9']];
 function subHeader(ic,title,right){uGrad(0,0,320,38,'#1a2254','#070a1e',4);Rh(0,38,320,2,ACC);Rh(0,40,320,3,'rgba(0,0,0,.4)');
-  const f=uiHit('back',0,0,44,38,()=>subBack());uT('<',14,12,f?ACC:WHITE,'left',16);uIcon(ic,40,4,1.6);uT(title,74,12,ACC,'left',16);if(right)uT(right,310,15,WHITE,'right')}
+  const f=uiHit('back',0,0,44,38,()=>subBack());uT('<',14,12,f?ACC:WHITE,'left',16);uIcon(ic,38,3,2);uT(title,74,12,ACC,'left',16);if(right)uT(right,310,15,WHITE,'right')}
 function subBack(){mode='career';carTab=1;uiFocus=null}
 function drawTrophyWall(){hi(()=>{uiBegin();
   cx.drawImage(uCache('wood',320,576,()=>{gradRaw(320,576,'#4a2c1a','#22120a',8);for(let x=0;x<320;x+=24){Rh(x,0,1,576,'rgba(0,0,0,.3)');Rh(x+12,0,1,576,'rgba(255,255,255,.04)')}}),0,0);

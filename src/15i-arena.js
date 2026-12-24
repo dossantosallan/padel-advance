@@ -92,6 +92,8 @@ const _onEvent=onEvent;
 onEvent=function(e,v){
   if(e==='floor'&&v>.35&&!b.out)addMark(b.x,b.y,'b');
   if(e==='wall'&&v!=='fence'&&Math.hypot(b.vx,b.vy)>.35)addWallFx();
+  /* víbora e bandeja bem treinadas morrem no vidro */
+  if(e==='wall'&&v!=='fence'&&lastShot.die&&b.bounces===1&&b.lastTeam===0){const k=1-Math.min(.55,lastShot.die);b.vx*=k;b.vy*=k;if(b.vz>0)b.vz*=k;lastShot.die=0}
   return _onEvent(e,v);
 };
 const _worldArena=drawWorld;

@@ -335,6 +335,7 @@ function renderInner(){
   if(mode==='cdrill'){drawDrillDone();return}
   if(mode==='cdeco'){drawDeco();return}
   if(mode==='cgar'){drawGarage();return}
+  if(mode==='csk'){drawSkills();return}
   if(mode==='school'){drawSchool();return}
   if(mode==='chal'){dim(.88);drawChal();return}
   if(mode==='backup'){dim(.9);drawBackup();return}

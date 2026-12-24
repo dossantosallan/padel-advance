@@ -13,7 +13,7 @@ function humanStep(h){
     /* enquanto a bola não vem para o seu alcance, a seta ainda corre; depois disso, seta nova é mira */
     for(const k of DIRS)if(!C[k])r0[k]=false;else if(!mine)r0[k]=true;
     if(h.charging){const as=pressure?1/8:1/11,r0=h.run0||{};if(C.left&&!r0.left)h.aim=Math.max(-2,(h.aim||0)-as);if(C.right&&!r0.right)h.aim=Math.min(2,(h.aim||0)+as)}}
-  if(isServer){if(h.charging){h.charge=Math.min(1,h.charge+1/(44-2*attrOf(h).for));if(!C[h.ctype])startToss(h,.25+.75*h.charge,h.ctype)}}
+  if(isServer){if(h.charging){h.charge=Math.min(1,h.charge+chRate(h));if(!C[h.ctype])startToss(h,.25+.75*h.charge,h.ctype)}}
   else stepStroke(h,C);
   if(!h.charging&&h.swing>SW*.3&&h.relPow&&canHit(h)&&reachInfo(h,1)===1){const pw=h.relPow;h.relPow=0;humanHit(h,pw)}
   if(h.swing===0)h.relPow=0;
@@ -64,7 +64,7 @@ function stepGame(){
     p.ready=st==='play'&&b.lastTeam!==p.team&&!p.moving;
     if(p.swing>0)p.swing--;if(p.cool>0)p.cool--;if(p.lblT>0)p.lblT--;if(p.lunge>0)p.lunge--;
     if(p.prepT>0)p.prepT--;if(p.dive>0)p.dive--;if(p.split>0)p.split--;if(p.react>0)p.react--;if(p.readDelay>0)p.readDelay--;
-    if(p.moving){p.stam=Math.max(0,p.stam-.0009);p.anim++;if(p.anim%8===0&&parts.length<40)parts.push({x:p.x+rnd(-1,1),y:p.y,t:14})}
+    if(p.moving){p.stam=Math.max(p===P[0]&&perk('motor')?.45:0,p.stam-.0009*(p===P[0]&&perk('folego')?.65:1));p.anim++;if(p.anim%8===0&&parts.length<40)parts.push({x:p.x+rnd(-1,1),y:p.y,t:14})}
     else p.stam=Math.min(1,p.stam+.0004);
   }
   for(let i=parts.length-1;i>=0;i--)if(--parts[i].t<=0)parts.splice(i,1);

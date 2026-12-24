@@ -48,7 +48,7 @@ function point(w,why){
   st='point';ptimer=105;faults=0;chase=null;
   const l=1-w;pts[w]++;msg=why;
   const humanWon=P.some(p=>p.team===w&&isHuman(p)),big=['WINNER!','POR 3!','POR 4!','NA FITA!'].includes(why);
-  if(mst&&!demo&&lastHitter===P[0]){if(w===0&&big)mst.win++;if(w===1&&['FORA!','NA REDE','NAO PASSOU'].includes(why))mst.err++}
+  if(mst&&!demo&&lastHitter===P[0]){if(w===0&&big){mst.win++;skillWinner()}if(w===1&&['FORA!','NA REDE','NAO PASSOU'].includes(why))mst.err++}
   if(!demo&&humanWon&&big&&Math.random()<.6)exclaim={s:EXC[(Math.random()*EXC.length)|0],t:95};
   if(['WINNER!','POR 3!','POR 4!','NA FITA!','PONTO DELES'].includes(why)){cheer=why.startsWith('POR')?100:55;applause(humanWon?30:12,humanWon?.06:.03)}
   if(why.startsWith('POR')){shake=16;if(!demo)fxConfetti()}

@@ -56,7 +56,7 @@ function drillOutcome(w,why){
 }
 function finishCareerDrill(){
   const D=DRILLS[careerDrill.i],sc=careerDrill.hits/careerDrill.max;lvlUps=[];
-  const amt=(.5+1.3*sc)*1.3+(car.coach?.6:0);gain(D.a,amt);
+  const amt=(.5+1.3*sc)*1.3+(car.coach?.6:0);gain(D.a,amt);skillsEnsure();for(const t of[['drive'],['volley','drop'],['bandeja','smash'],['lob','contra']][careerDrill.i])skillAdd(t,SKM[t].x[0]*(.05+.1*sc));
   drillResult={n:D.n,a:D.a,hits:careerDrill.hits,max:careerDrill.max,ups:lvlUps.length,stars:sc>=.85?3:sc>=.6?2:sc>=.35?1:0};
   careerDrill=null;kind='car';mode='cdrill';cur=0;sfx.fanfare();
 }

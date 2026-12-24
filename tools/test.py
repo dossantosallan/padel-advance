@@ -107,6 +107,17 @@ try{
   const R1=swing(0,true);tm.aimVx=R1&&+R1.vx.toFixed(2);tm.moved=R1&&+Math.abs(R1.x-50).toFixed(1);
   save.opts.assist=true;tm.assist=avg(0);save.opts.assist=false;
   startMatch('friendly',0,2);for(let i=0;i<12;i++)habAdd(85,'drive');tm.tip=habTip();out.timing=tm;
+  // golpes conquistados e habilidades
+  const kk={};enterDemo();const s0=clone(save.slots);
+  beginCreate(0);save.me.name='TESTE';startPts=0;finishCreate();
+  kk.novo=SKL.filter(q=>car.skl[q.k].l===0).map(q=>q.k).join();
+  startMatch('friendly',0,1);const h0=P[0];h0.ctype='a';pad1.cur={left:0,right:0,up:1,down:0,a:0,b:0};h0.ctrl=pad1;kk.amistoso=humanType(h0,20,false);
+  kind='car';kk.semVibora=humanType(h0,20,false);
+  save.attr.top=60;car.skl.bandeja.l=2;car.money=9999;kk.aprende=learn(SKM.vibora);kk.comVibora=humanType(h0,20,false);kk.custo=9999-car.money;
+  kk.nivel=(()=>{for(let i=0;i<40;i++)skillAdd('vibora',1);return car.skl.vibora.l})();
+  kk.pend=pendPerks();kk.escolhe=choosePerk('escada');kk.repete=choosePerk('seda');kk.ativa=perk('escada');kind='friendly';kk.foraAmistoso=perk('escada');
+  delete car.skl;delete car.perks;skillsEnsure();kk.antiga=SKL.every(q=>car.skl[q.k].l===1);
+  kk.ids=new Set(Object.keys(PK)).size;leaveSlot();save.slots=s0;store();out.skills=kk;
   // ralis da demonstração
   enterDemo();let hits=0,points=0;const oh=doHit,op=point;
   for(let i=0;i<30000;i++){const lt=b.lastTeam,bn=st;stepGame();if(st==='point'&&bn==='play')points++}
@@ -137,6 +148,7 @@ with tempfile.TemporaryDirectory() as td:
             for li,v in o['lessons'].items():check(f'escola: lição {int(li)+1}',v['ok'],json.dumps(v['st_']))
             t2=o['timing'];check('golpe no tempo: limpo > cedo/tarde',t2['good']>.8 and t2['early']<t2['good']-.15 and t2['late']<t2['good']-.2 and .5<t2['assist']<t2['good'],json.dumps(t2))
             check('mira nao arrasta o jogador',t2['aimVx']>.25 and t2['moved']<4,json.dumps(t2));check('rival le quem repete',t2['tip']=='ESPERAM NA DIREITA',str(t2['tip']))
+            k=o['skills'];check('golpes conquistados e habilidades',k['novo']=='contra,chiquita,bajada,vibora,rulo' and k['amistoso']=='vibora' and k['semVibora']=='smash' and k['aprende'] and k['comVibora']=='vibora' and k['custo']==2000 and k['nivel']==3 and k['pend']==1 and k['escolhe'] and not k['repete'] and k['ativa'] and not k['foraAmistoso'] and k['antiga'] and k['ids']==24,json.dumps(k))
             check('demonstração: pontos acontecem',o['demo']['points']>20,f"{o['demo']['points']} pontos em 30000 quadros")
 
 # ---------- 3. navegador ----------

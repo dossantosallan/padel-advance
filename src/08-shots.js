@@ -3,7 +3,7 @@
    Qualidade = timing do contato: bola ao lado do corpo (~5) e um pouco à frente (~ -1).
    Zona de golpe: elipse maior do lado do forehand; fora dela, só de peixinho. */
 const canHit=p=>st==='play'&&b.lastTeam!==p.team&&sideOf(b.y)===p.team&&b.bounces<=1&&!(b.mustBounce&&b.bounces===0);
-const reach=(p,r)=>{const dx=b.x-p.x,dy=b.y-p.y,zm=isHuman(p)?22+.8*attrOf(p).top:24;return dx*dx+dy*dy<=r*r&&b.z<=zm};
+const reach=(p,r)=>{const dx=b.x-p.x,dy=b.y-p.y,zm=isHuman(p)?zmOf(p):24;return dx*dx+dy*dy<=r*r&&b.z<=zm};
 const depthOf=p=>p.team===0?b.y-p.y:p.y-b.y;
 const rmOf=p=>(p.team===0?1:-1)*(p.lefty?-1:1);
 const handFor=p=>((b.x-p.x)*rmOf(p))>=-1?'fh':'bh';
@@ -13,10 +13,11 @@ const AIM_X={'-2':10,'-1':28,'0':50,'1':72,'2':90};
 const aimLevel=a=>a>0?Math.min(2,Math.ceil(a-1e-6)):a<0?-Math.min(2,Math.ceil(-a-1e-6)):0;
 function reachInfo(p,sc){
   if(p.dive>0)return 0;
-  const zm=isHuman(p)?22+.8*attrOf(p).top:24;if(b.z>zm)return 0;
+  const zm=isHuman(p)?zmOf(p):24;if(b.z>zm)return 0;if(isHuman(p))sc*=rcOf(p);
   const lat=(b.x-p.x)*rmOf(p),dep=depthOf(p),d=Math.hypot(lat/((lat>=0?14:11)*sc),dep/(12*sc));
   return d<=1?1:(d<=1.5&&b.z<10)?2:0;
 }
+const zmOf=p=>22+.8*attrOf(p).top+(p===P[0]&&perk('escada')?3:0),rcOf=p=>p===P[0]&&perk('onipres')?1.1:1;
 const toMyWall=p=>p.team===0?b.vy>0:b.vy<0;
 function afterHit(p){
   shotN++;
@@ -54,12 +55,13 @@ function contraLaunch(p,e){
 function doHit(p,type,tx,deep,pow,q,dy,short){
   p.hitAt=[b.x,b.y,b.z];
   /* pressão: golpe esticado ou correndo perde qualidade e sai curto e alto */
-  const human_=isHuman(p),S0=(p.dive>0?.9:type==='contra'?.3:stressOf(p))*(human_?1.24-.1*attrOf(p).pre:isPartner(p)?.85:.78-.075*sk(p)),weak0=clamp((S0-.32)/.6,0,1);
-  q=clamp(q-S0*(human_?.22:.4),.04,1);const weak=human_&&type!=='contra'?Math.max(weak0,clamp((.6-q)/.6,0,1)):weak0;p.stress=S0;
+  const human_=isHuman(p);if(b.bounces===0&&type==='drive')type='volley';
+  const me_=human_&&p===P[0],lv=me_?shotLv(type):1,pk=k=>me_&&perk(k),up=lv-1;
+  const S0=(p.dive>0?(pk('peixe')?.55:.9):type==='contra'?.3:pk('seda')&&(type==='bandeja'||type==='vibora')?.05:stressOf(p))*(me_?1-.08*up:1)*(human_?1.24-.1*attrOf(p).pre:isPartner(p)?.85:.78-.075*sk(p)),weak0=clamp((S0-.32)/.6,0,1);
+  q=clamp(q-S0*(human_?.22:.4),.04,1);const weak=human_&&type!=='contra'?Math.max(weak0,clamp((.6-q)/.6,0,1))*(pk('contrat')?.45:1)*(pk('ceu')&&type==='lob'?.2:1):weak0;p.stress=S0;if(me_)q=clamp(q+.05*up,.04,1);
   const toTop=p.team===0,yy=a=>toTop?a:L-a,rm=rmOf(p),hs=p.hand==='bh'?-1:1;
   pow*=.75+.25*p.stam;
-  if(pressure&&isHuman(p))pow=clamp(pow+rnd(-.09,.09),.2,1);
-  if(b.bounces===0&&type==='drive')type='volley';
+  if(pressure&&isHuman(p)&&!pk('frio'))pow=clamp(pow+rnd(-.09,.09),.2,1);
   if(type==='drive'||type==='lob'||type==='drop'||type==='chiquita')tx+=(dy+1)*2.4*rm*hs;
   let ty,sp,w=0,kick=false,mn;
   if(type==='lob'){ty=yy(deep?lerp(16,4,pow):lerp(30,6,pow));sp=1.3+.4*pow;w=.15}
@@ -73,6 +75,10 @@ function doHit(p,type,tx,deep,pow,q,dy,short){
   else if(type==='volley'){ty=yy(short?rnd(76,84):deep?lerp(30,12,pow):lerp(64,30,pow));sp=2+.9*pow;w=-.25}
   else if(type==='contra'){ty=0;sp=1}
   else{ty=yy(deep?lerp(20,6,pow):lerp(46,16,pow));sp=(2.6+1.3*pow)*(p.hand==='bh'?.94:1);w=p.hand==='bh'?.1:.2}
+  if(me_){ /* nível do golpe e habilidades: mais rápido, mais fundo, mais efeito */
+    if(up>0){if(type==='lob')ty=lerp(ty,yy(5),.22*up);else if(type==='chiquita'){ty=lerp(ty,yy(82),.3*up);w-=.1*up}else if(type==='drop'){ty=lerp(ty,yy(90),.3*up);w-=.12*up}
+      else sp*=1+({drive:.045,volley:.05,bajada:.06,vibora:.05,bandeja:.03,rulo:.03,smash:.03}[type]||0)*up;if(type==='bandeja'||type==='vibora')w-=.1*up}
+    if(pk('pesada')&&(type==='drive'||type==='volley'))sp*=1.06;if(pk('canhao')&&(type==='smash'||type==='rulo'||type==='bajada'))sp*=1.1;if(pk('rei')&&(type==='volley'||OVER.includes(type)))sp*=1.08}
   if(weak>0&&!OVER.includes(type)&&type!=='contra'){
     if(type==='lob')ty=lerp(ty,yy(52),weak*.75);else if(type!=='drop'&&type!=='chiquita')ty=lerp(ty,yy(60),weak*.6);
     sp*=1-.2*weak;if(type!=='lob')mn=(mn==null?2.5:mn)+4.5*weak}
@@ -82,14 +88,14 @@ function doHit(p,type,tx,deep,pow,q,dy,short){
   let e=(1-q)*(human_?17:12)+pow*pow*5,kickMul=1,bad=null;
   if(type==='volley')e*=.7;
   if(isHuman(p)){
-    const a=attrOf(p);sp*=.9+.04*a.for;e*=1.3-.1*a.pre;if(pressure)e*=Math.max(.9,1.4-.06*a.pre);if(OVER.includes(type))e*=1.25-.1*a.top;
+    const a=attrOf(p);sp*=.9+.04*a.for;e*=1.3-.1*a.pre;if(pressure&&!pk('frio'))e*=Math.max(.9,1.4-.06*a.pre);if(me_)e*=(1-.12*up)*(pk('fina')?.72:1)*(pk('cirurg')&&q>.75?.45:1);if(OVER.includes(type))e*=1.25-.1*a.top;
     if(q<.42&&type!=='contra'&&!(p.dive>0)&&Math.random()<(.42-q)*.8){const r=Math.random();bad=r<.45?'net':r<.75?'long':'wide'}
-    kickMul=(.9+.05*a.for)*(.94+.03*a.top);
+    kickMul=(.9+.05*a.for)*(.94+.03*a.top)*(me_?1+.1*up:1)*(pk('saida')?1.18:1);
   }else{
     const S=STY[p.style]||STY.equil,partner=isPartner(p);
     e+=partner?3:Math.max(2.5,13-3*sk(p))*.5;
     const inSp=Math.hypot(b.vx,b.vy);
-    const ue=((partner?.07:Math.max(.03,.095-.016*sk(p)))*S.ue+Math.max(0,inSp-1.8)*.05+.55*Math.pow(S0,1.7)+({smash:.08,vibora:.05,bandeja:-.04,volley:-.03}[type]||0))*.68;
+    const ue=((partner?.07*(perk('maestro')?.4:1):Math.max(.03,.095-.016*sk(p)))*S.ue+Math.max(0,inSp-1.8)*.05+.55*Math.pow(S0,1.7)+({smash:.08,vibora:.05,bandeja:-.04,volley:-.03}[type]||0))*.68*(partner&&perk('maestro')?.7:1);
     if(type!=='contra'&&Math.random()<ue){const r=Math.random();bad=r<.38?'net':r<.72?'long':'wide'}
   }
   const kz=b.z;
@@ -104,7 +110,7 @@ function doHit(p,type,tx,deep,pow,q,dy,short){
   /* troca: o parceiro cobriu o lob do seu lado, vocês trocam de lado */
   if(isPartner(p)){const hu=P.find(q2=>q2.team===p.team&&isHuman(q2));if(hu&&(hu.homeX>50?p.x>54:p.x<46)){const t=hu.homeX;hu.homeX=p.homeX;p.homeX=t;p.lbl='TROCA!';p.lblT=45}}
   p.charging=false;p.charge=0;p.swing=Math.round(SW*(type==='volley'?.5:.7));p.stype=type;p.lunge=Math.abs(b.x-p.x)>9?14:0;
-  p.stam=Math.max(0,p.stam-(.012+pow*.012));
+  p.stam=Math.max(pk('motor')?.45:0,p.stam-(.012+pow*.012)*(pk('folego')?.65:1));
   flash={x:b.x,y:b.y,z:b.z,t:6};
   const LB={smash:'REMATE',bandeja:'BANDEJA',vibora:'VIBORA',drop:'DEJADA',lob:'GLOBO',volley:'VOLEIO',contra:'CONTRAPARED',chiquita:'CHIQUITA',bajada:'BAJADA',rulo:'RULO'};
   if(isHuman(p)){p.lbl=type==='contra'?'CONTRAPARED':q>.82?(LB[type]?LB[type]+'!':'PERFEITO'):dy<-4.2?'CEDO':dy>2.2?'TARDE':(LB[type]||'');p.lblT=p.lbl?42:0}
@@ -112,34 +118,34 @@ function doHit(p,type,tx,deep,pow,q,dy,short){
   if(type==='smash'||type==='vibora'||type==='rulo'||type==='bajada')sfx.smash();else if(type==='lob'||type==='contra')sfx.lob();else sfx.hit(pow,q,type);
   if((type==='smash'||type==='rulo'||type==='vibora')&&!demo)camPunch(type==='vibora'?.5:1);
   if(type==='smash'||type==='rulo'){hitstop=4;if(pow>.7)shake=Math.max(shake,6)}else if(isHuman(p)&&q>.82)hitstop=3;
-  lastShot={team:p.team,type,deep:Math.abs(p.y-NET)>70,q};b.land=null;lastHitter=p;
+  lastShot={team:p.team,type,deep:Math.abs(p.y-NET)>70,q,
+    /* o quanto pesa para quem defende e o quanto morre no vidro */
+    hv:me_?.05*up+(pk('chumbo')&&q>.75?.1:0)+(pk('ventania')&&(type==='bandeja'||type==='vibora')?.12:0):0,
+    die:me_?(type==='vibora'?.16*up:type==='bandeja'?.1*up:0)+(pk('vidro')&&OVER.includes(type)?.15:0):0};if(me_)skillUse(type,q,bad);b.land=null;lastHitter=p;
   if(p===P[0]&&mst&&!demo)mst.shots[type]=(mst.shots[type]||0)+1;
   afterHit(p);
 }
+let lockHint={};
 function humanHit(h,pow,contra,err){
   const a=attrOf(h),C=h.ctrl.cur,dx=Math.abs(b.x-h.x);let dy=depthOf(h);
   const lat=1-clamp(Math.abs(dx-5)/(8+.5*a.pre),0,1),tq=err==null?.72:timeQ(h,err),q=clamp(tq*.72+lat*.32,0,1);
   if(err!=null&&!contra)dy=clamp(-1-err*.55,-7,5);
   if(tq>=1&&lat>.4)pow=Math.min(1,pow*1.08);
+  const lk=h===P[0]&&!contra&&(z=>z&&!shotOk(z)?z:null)(h.ctype==='b'&&C.down&&b.bounces>0&&toMyWall(h)?'contra':humanWant(h,b.z,b.offWall));
   h.hand=handFor(h);hq[h.hand]=hq[h.hand]*.8+q*.2;
-  let type;
-  const deepPos=Math.abs(h.y-NET)>55;
-  if(contra)type='contra';
-  else if(b.offWall&&b.z>9&&deepPos&&h.ctype==='a'&&!C.up)type='bajada';
-  else if(b.z>16)type=h.ctype==='b'?'bandeja':C.up?'vibora':C.down?'rulo':'smash';
-  else if(h.ctype==='b')type=C.up?'chiquita':'lob';
-  else type=C.up?'drop':'drive';
+  const type=contra?'contra':humanType(h,b.z,b.offWall);
   const am=h.aim||0,tx=aimX(am)+(Math.abs(am)<.15?rnd(-8,8):rnd(-3,3));
-  doHit(h,type,tx,C.down,pow,contra?Math.max(q,.5):q,contra?0:dy,C.up);
+  doHit(h,type,tx,C.down,pow,contra?Math.max(q,.5+.12*(h===P[0]?shotLv('contra')-1:0)):q,contra?0:dy,C.up);
+  if(lk&&(lockHint[lk]=(lockHint[lk]||0)+1)<=2){h.lbl='SEM '+SKM[lk].n;h.lblT=60}
   if(h.team===0)readRivals(clamp(tx,0,100),type);
   /* globo bom: a dupla deles recua, é hora de subir */
   if(type==='lob'&&q>.6&&(h.stress||0)<.5&&P.some(r=>r.team!==h.team&&!r.hidden&&Math.abs(r.y-NET)<45)){const m=P.find(r=>r.team===h.team&&r!==h&&!r.hidden);if(m){m.lbl='SOBE!';m.lblT=45}}
 }
 /* Peixinho: bola fora do alcance normal; devolve mal e fica no chão */
 function diveHit(p,type){
-  p.dive=40;p.diveDir=Math.sign(b.x-p.x)||1;p.vx=p.diveDir*1.1;p.vy=0;p.charging=false;
+  p.dive=p===P[0]&&perk('peixe')?26:40;p.diveDir=Math.sign(b.x-p.x)||1;p.vx=p.diveDir*1.1;p.vy=0;p.charging=false;
   p.hand=handFor(p);
-  doHit(p,type,rnd(30,70),false,.35,.25,0);
+  doHit(p,type,rnd(30,70),false,.35,p===P[0]&&perk('peixe')?.5:.25,0);
   lastShot.dive=true;p.swing=0;p.lbl='PEIXINHO!';p.lblT=40;p.stam=Math.max(0,p.stam-.04);sfx.wall();
 }
 function aiHit(p){
