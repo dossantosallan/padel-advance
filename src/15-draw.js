@@ -272,9 +272,7 @@ function renderInner(){
   if(mode==='boot'){drawBoot();return}
   if(mode==='intro'){drawIntro();return}
   const camOn=camBegin();
-  cx.drawImage(getBg(),0,0,CW,CH);
-  drawCrowd();
-  cx.drawImage(getCourt(),0,0,CW,CH);
+  drawArena();
   if(mode==='setup'){drawWorld();drawSetup();return}
   if(mode==='title'){
     drawWorld();dim(.62);
@@ -359,12 +357,12 @@ function renderInner(){
   if(mode==='cteam'){dim(.9);drawCTeam();return}
   if(mode==='cseason'){dim(.9);drawCSeason();return}
   if(mode==='options'){
-    dim(.82);txt('OPCOES',80,40,ACC,'center',F16);const o=save.opts;
-    const rows=[['QUADRA',COURTS[o.court].n],['CAMERA',CAMS[o.cam].n],['40-40',o.golden?'OURO':'VANTAGEM'],['QUIQUE',o.marker?'MARCA':'NAO'],['BOTOES',BTNS[o.btn][0]],['SOM',o.sound?'SIM':'NAO'],['TELA',o.full?'CHEIA':'GBA'],['MUSICA',o.music?'SIM':'NAO'],['DICAS',o.tips?'SIM':'NAO'],['BACKUP','>'],['TEMPO GOLPE',o.timing!==false?'SIM':'NAO'],['TORCIDA',o.crowd?'SIM':'NAO'],['BONECOS',rigOn()?'ANIMADOS':o.spr==='px'?'PIXEL':'CLASSICOS'],['GOLPE',o.assist?'ASSISTIDO':'NO TEMPO']];
-    rows.forEach(([l,v],i)=>{const y=56+i*13,on=cur===i;txt(l,10,y,on?ACC:WHITE);txt(v,150,y,on?ACC:MUT,'right');
+    dim(.82);txt('OPCOES',80,24,ACC,'center',F16);const o=save.opts;
+    const rows=[['QUADRA',COURTS[o.court].n],['CAMERA',CAMS[o.cam].n],['40-40',o.golden?'OURO':'VANTAGEM'],['QUIQUE',o.marker?'MARCA':'NAO'],['BOTOES',BTNS[o.btn][0]],['SOM',o.sound?'SIM':'NAO'],['TELA',o.full?'CHEIA':'GBA'],['MUSICA',o.music?'SIM':'NAO'],['DICAS',o.tips?'SIM':'NAO'],['BACKUP','>'],['VER ANEL',o.timing!==false?'SIM':'NAO'],['TORCIDA',o.crowd?'SIM':'NAO'],['BONECOS',rigOn()?'ANIMADOS':o.spr==='px'?'PIXEL':'CLASSICOS'],['GOLPE',o.assist?'ASSISTIDO':'NO TEMPO'],['ANEL',o.assist?'-':RING_N[ringOpt()]],['QUALIDADE',QUAL_N[o.qual||0]]];
+    OPT_ORD.forEach((id,i)=>{const[l,v]=rows[id],y=46+i*12+OPT_GAP[i],on=cur===i;txt(l,10,y,on?ACC:WHITE);txt(v,150,y,on?ACC:MUT,'right');
       if(on&&Math.floor(frame/16)%2)txt('<',150-v.length*8-12,y,ACC)});
-    txt('CAMISA E VISUAL',80,242,MUT,'center');txt('EM PERSONAGEM',80,252,MUT,'center');
-    txt('B VOLTAR',80,270,MUT,'center');
+    txt(OPT_TIP[OPT_ORD[cur]]||'CAMISA: EM VISUAL',80,258,BLU,'center');
+    txt('B VOLTAR',80,274,MUT,'center');
     return;
   }
   if(mode==='create'){
@@ -401,9 +399,9 @@ function renderInner(){
     txt(twoP?'FIM DE JOGO':win?'VITORIA!':'DERROTA',80,70,win?ACC:RED,'center',F16);
     if(kind==='car'&&oppPair)txt('x '+oppPair.n,80,88,MUT,'center');
     txt(bo3?sets[0]+' - '+sets[1]:games[0]+' - '+games[1],80,100,WHITE,'center',F16);if(bo3)txt('SETS',80,120,MUT,'center');
-    if(mst&&kind!=='2p'&&kind!=='train'&&mst.sv+mst.win+mst.err>0){txt('WINNERS '+mst.win+'  ERROS '+mst.err,80,198,MUT,'center');if(mst.sv)txt('1o SAQUE '+Math.round(mst.svIn/mst.sv*100)+'%',80,210,MUT,'center')}
-    resLines.forEach((s,i)=>txt(s,80,144+i*14,i===resLines.length-1&&s.startsWith('+')?GRN:WHITE,'center'));
-    if(Math.floor(frame/28)%2)txt('A CONTINUA',80,240,ACC,'center');
+    drawSummary(186);
+    resLines.forEach((s,i)=>txt(s,80,132+i*14,i===resLines.length-1&&s.startsWith('+')?GRN:WHITE,'center'));
+    if(Math.floor(frame/28)%2)txt('A CONTINUA',80,254,ACC,'center');
     return;
   }
   if(mode==='champion'){

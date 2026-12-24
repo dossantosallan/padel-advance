@@ -84,8 +84,8 @@ function drawCTroph(){
 function drawCStats(){
   txt('NUMEROS',80,32,ACC,'center',F16);
   const S=save.stats||{m:0,w:0,win:0,err:0,sv:0,svIn:0,shots:{}},pc=(a,c)=>c?Math.round(a/c*100)+'%':'-',pm=v=>S.m?(v/S.m).toFixed(1):'-';
-  const rows=[['PARTIDAS',S.m],['VITORIAS',pc(S.w,S.m)],['WINNERS/JOGO',pm(S.win)],['ERROS/JOGO',pm(S.err)],['1o SAQUE',pc(S.svIn,S.sv)],['GOLPE PREFERIDO',''],['',favShot(S.shots)],['TITULOS',save.titles]];
-  rows.forEach(([l,v],i)=>{const y=60+i*20;txt(l,8,y,WHITE);txt(String(v),152,y,i===6?ACC:MUT,'right')});
-  txt('CONTA JOGOS DE VERDADE',80,232,MUT,'center');txt('(NAO OS SIMULADOS)',80,244,MUT,'center');
+  const rows=[['PARTIDAS',S.m],['VITORIAS',pc(S.w,S.m)],['WINNERS/JOGO',pm(S.win)],['ERROS/JOGO',pm(S.err)],['1o SAQUE',pc(S.svIn,S.sv)],['NO TEMPO',pc(S.tok,S.tm)],['NAO FORC./JOGO',S.mt?((S.nf||0)/S.mt).toFixed(1):'-'],['GOLPE PREFERIDO',''],['',favShot(S.shots)],['TITULOS',save.titles]];
+  rows.forEach(([l,v],i)=>{const y=54+i*17;txt(l,8,y,WHITE);txt(String(v),152,y,i===8?ACC:MUT,'right')});
+  txt('SO JOGOS DE VERDADE',80,232,MUT,'center');txt('(NAO OS SIMULADOS)',80,244,MUT,'center');
   txt('B VOLTA',80,262,MUT,'center');
 }

@@ -71,9 +71,10 @@ const pathOf=pts=>{cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.m
 function drawGlassFx(){
   hi(()=>{
     /* reflexo dos atletas no vidro do fundo e nas laterais */
-    if(CAM===CAMS[1]&&rigOn()){
-      const refl=(poly,mir,al)=>{cx.save();pathOf(poly);cx.clip();cx.imageSmoothingEnabled=false;
-        for(const p of P){if(p.hidden||!p._an||!p._an.c)continue;const m=mir(p);if(!m)continue;const[X,Y]=P2(m[0],m[1],0);cx.globalAlpha=al*m[2];cx.save();cx.translate(Math.round(X),Math.round(Y));cx.scale(m[3]?-1:1,1);cx.drawImage(p._an.c,-RGX,-RGY);cx.restore()}
+    if(CAM===CAMS[1]&&rigOn()&&perfLv<1){
+      const refl=(poly,mir,al)=>{const Q=[];for(const p of P){const m=!p.hidden&&p._an&&p._an.c&&mir(p);if(m&&m[2]>.04)Q.push([p,m])}if(!Q.length)return;
+        cx.save();pathOf(poly);cx.clip();cx.imageSmoothingEnabled=false;
+        for(const[p,m]of Q){const[X,Y]=P2(m[0],m[1],0);cx.globalAlpha=al*m[2];cx.save();cx.translate(Math.round(X),Math.round(Y));cx.scale(m[3]?-1:1,1);cx.drawImage(p._an.c,-RGX,-RGY);cx.restore()}
         cx.restore()};
       refl([P2(0,0,0),P2(100,0,0),P2(100,0,30),P2(0,0,30)],p=>p.y<52?[p.x,-p.y*.8,1-p.y/60,0]:null,.3);
       for(const X of[0,100])for(const[y0,y1]of[[0,40],[160,200]])refl([P2(X,y0,0),P2(X,y1,0),P2(X,y1,30),P2(X,y0,30)],p=>{const d=Math.abs(p.x-X);return d<34&&p.y>y0-12&&p.y<y1+12?[X===0?-p.x*.7:200-p.x+(p.x-100)*-.0-(100-p.x)*.3,p.y,1-d/40,1]:null},.32);
@@ -111,10 +112,9 @@ function camBegin(){
   if(mode!=='game'){cmx=80;cmy=160;cmz=1;return false}
   if(!paused&&camFr!==frame){camStep();camFr=frame}
   const z=cmz+punch*.09;
-  cx.drawImage(getBg(),0,0,CW,CH);cx.drawImage(getCourt(),0,0,CW,CH);
   cx.save();
   if(z>1.003){const fx_=cmz>1.01?cmx:punchAt[0],fy_=cmz>1.01?cmy:punchAt[1],ox=clamp(80-fx_*z,CW-CW*z,0),oy=clamp(160-fy_*z,CH-CH*z,0);cx.translate(Math.round(ox*2)/2,Math.round(oy*2)/2);cx.scale(z,z)}
-  else cx.translate(-Math.round((cmx-80)*2)/2,-Math.round((cmy-160)*2)/2);
+  else{const dx=-Math.round((cmx-80)*2)/2,dy=-Math.round((cmy-160)*2)/2;arenaEdges(dx,dy);cx.translate(dx,dy)}
   return true;
 }
 let punchAt=[80,160];

@@ -20,7 +20,7 @@ function idealEta(h){
   return t0<0?null:{t0,t:best,end};
 }
 /* erro de tempo (quadros) → qualidade 0 a 1; precisão alarga a janela */
-const timeWin=h=>3.6+(h===P[0]&&perk('relogio')?2.4:0);
+const timeWin=h=>RING_W[ringOpt()]+(h===P[0]&&perk('relogio')?2.4:0);
 const timeQ=(h,err)=>1-clamp((Math.abs(err)-timeWin(h))/(6.5+1.1*attrOf(h).pre),0,1);
 /* mira contínua: -2 a 2 → largura da quadra */
 const aimX=a=>{const m=Math.abs(a),s=Math.sign(a);return 50+s*(m<=1?m*22:22+(m-1)*18)};
@@ -59,7 +59,7 @@ function drawAimHD(){
 /* anel na bola: fecha conforme ela chega; verde = solte */
 function drawTimingHD(){
   const h=P[0];if(!isHuman(h)||!h.charging||st!=='play'||!h.eta||save.opts.timing===false||assistOn()||!canHit(h))return;
-  const e=h.eta.t-REL_T,[x,y0]=P2(b.x,b.y,b.z),y=y0-2,good=Math.abs(e)<=Math.round(timeWin(h)),r=5+clamp(e,0,26)*.95;
+  const e=h.eta.t-REL_T,[x,y0]=P2(b.x,b.y,b.z),y=y0-2,good=Math.abs(timeFix(h,e))<=Math.round(timeWin(h)),r=5+clamp(e,0,26)*.95;
   hi(()=>{cx.lineWidth=4;cx.strokeStyle='rgba(5,7,26,.6)';cx.beginPath();cx.arc(x,y,r+2,0,7);cx.stroke();cx.lineWidth=2;cx.strokeStyle=good?GRN:e>4?'#ffffff':RED;cx.beginPath();cx.arc(x,y,r+2,0,7);cx.stroke()});
 }
 /* ---- controle do jogador ---- */
@@ -73,7 +73,7 @@ function armShot(h,C,isA,isServer){
 }
 function strike(h,err,contra){
   const pow=.25+.75*(h.charging?h.charge:h.relPow2||0);h.rel=0;h.relWait=0;h.charging=false;
-  humanHit(h,pow,contra,err);
+  humanHit(h,pow,contra,err==null||contra?err:timeNote(h,err));
 }
 /* devolve true se o golpe saiu neste quadro */
 function stepStroke(h,C){

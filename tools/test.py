@@ -107,6 +107,21 @@ try{
   const R1=swing(0,true);tm.aimVx=R1&&+R1.vx.toFixed(2);tm.moved=R1&&+Math.abs(R1.x-50).toFixed(1);
   save.opts.assist=true;tm.assist=avg(0);save.opts.assist=false;
   startMatch('friendly',0,2);for(let i=0;i<12;i++)habAdd(85,'drive');tm.tip=habTip();out.timing=tm;
+  // versao 38: janela do anel, aprendizado do atraso, resumo e qualidade automatica
+  const v8={};save.tc=null;startMatch('friendly',0,1.5);const hh=P[0];
+  v8.win=[0,1,2,undefined].map(r=>{save.opts.ring=r;return timeWin(hh)});
+  for(let i=0;i<60;i++)timeNote(hh,-3+(i%3-1));v8.comp=+timeComp().toFixed(2);v8.fix=[timeFix(hh,-3),timeFix(hh,0),timeFix(hh,3),+timeFix(hh,-8).toFixed(1)];
+  for(let i=0;i<80;i++)timeNote(hh,-7);v8.max=timeComp();v8.rival=timeFix(P[2],-3);
+  save.opts.assist=true;v8.assist=timeComp();save.opts.assist=false;
+  /* jogador que solta sempre atrasado: a qualidade sobe depois de aprender */
+  save.opts.ring=0;save.tc=null;const q0=avg(-4);save.tc={n:50,m:-3};v8.q=[q0,avg(-4)];save.tc={n:0,m:0};delete save.opts.ring;
+  startMatch('friendly',0,1.5);mstReset();const sm=(w,why,who,t,str)=>{st='play';lastHitter=who;lastShot={type:t,q:.6};P[0].stress=str;point(w,why);games=[0,0];pts=[0,0]};
+  sm(1,'FORA!',P[0],'drive',.6);sm(1,'NA REDE',P[0],'drive',.1);sm(1,'DUPLA FALTA',P[0],'serve',0);sm(0,'WINNER!',P[0],'bandeja',0);prevHit={p:P[0],t:'bandeja'};sm(0,'FORA!',P[2],'lob',0);sm(0,'WINNER!',P[0],'drive',0);
+  v8.sum=[mst.fo,mst.nf,JSON.stringify(mst.gain)];
+  mode='game';paused=false;document.hidden=false;save.opts.qual=0;perfReset();const lv=[],run=(ms,busy,sec)=>{for(let i=0;i<sec*1000/ms;i++)perfTick(ms,busy);lv.push(perfLv)};
+  run(16.7,4,10);run(26,16,5);run(26,16,40);run(16.7,4,12);run(33.3,4,20);let flips=0,pl=perfLv;for(let i=0;i<60*300;i++){perfTick(perfLv<2?24:16.7,perfLv<2?15:5);if(perfLv!==pl){flips++;pl=perfLv}}
+  v8.perf=lv;v8.flips=flips;save.opts.qual=2;perfReset();v8.leve=perfLv;save.opts.qual=1;perfReset();run(40,30,20);v8.alta=perfLv;save.opts.qual=0;perfReset();
+  v8.opts=OPT_ORD.slice().sort((a,b)=>a-b).join();out.v38=v8;
   // golpes conquistados e habilidades
   const kk={};enterDemo();const s0=clone(save.slots);
   beginCreate(0);save.me.name='TESTE';startPts=0;finishCreate();
@@ -148,6 +163,11 @@ with tempfile.TemporaryDirectory() as td:
             for li,v in o['lessons'].items():check(f'escola: lição {int(li)+1}',v['ok'],json.dumps(v['st_']))
             t2=o['timing'];check('golpe no tempo: limpo > cedo/tarde',t2['good']>.8 and t2['early']<t2['good']-.15 and t2['late']<t2['good']-.2 and .5<t2['assist']<t2['good'],json.dumps(t2))
             check('mira nao arrasta o jogador',t2['aimVx']>.25 and t2['moved']<4,json.dumps(t2));check('rival le quem repete',t2['tip']=='ESPERAM NA DIREITA',str(t2['tip']))
+            v=o['v38'];check('anel: curto < normal (atual) < longo',v['win'][0]<v['win'][1]==3.6==v['win'][3]<v['win'][2],str(v['win']))
+            check('atraso do toque: aprende, limita a 3 e melhora o golpe',-3<=v['comp']<-2.5 and abs(v['fix'][0])<.1 and v['fix'][1]==0 and v['fix'][2]==3 and v['max']==-3 and v['rival']==-3 and v['assist']==0 and v['q'][1]>v['q'][0]+.02,json.dumps(v))
+            check('resumo da partida',v['sum']==[1,2,'{"bandeja":2,"drive":1}'],str(v['sum']))
+            check('qualidade automatica: desce, volta e nao pisca',v['perf'][0]==0 and v['perf'][1]>=1 and v['perf'][2]==3 and v['perf'][3]<3 and v['flips']<=14 and v['leve']==3 and v['alta']==0,str([v['perf'],v['flips'],v['leve'],v['alta']]))
+            check('opcoes: 16 itens sem repetir',v['opts']==','.join(str(i) for i in range(16)),v['opts'])
             k=o['skills'];check('golpes conquistados e habilidades',k['novo']=='contra,chiquita,bajada,vibora,rulo' and k['amistoso']=='vibora' and k['semVibora']=='smash' and k['aprende'] and k['comVibora']=='vibora' and k['custo']==2000 and k['nivel']==3 and k['pend']==1 and k['escolhe'] and not k['repete'] and k['ativa'] and not k['foraAmistoso'] and k['antiga'] and k['ids']==24,json.dumps(k))
             check('demonstração: pontos acontecem',o['demo']['points']>20,f"{o['demo']['points']} pontos em 30000 quadros")
 
