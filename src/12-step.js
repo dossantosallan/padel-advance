@@ -96,7 +96,7 @@ function stepGame(){
       /* espera a bola chegar perto do corpo, se ela ainda está se aproximando */
       if(ri===1){const lt=(b.x-p.x)*rmOf(p),rd=Math.hypot(lt/(lt>=0?14:11),depthOf(p)/12);if(rd>.46&&rd<(p.lastR??9)-.02&&(p.wT=(p.wT||0)+1)<14){p.lastR=rd;continue}p.lastR=9;p.wT=0}
       if(ri===1){
-        const miss=isPartner(p)?.03:Math.max(.01,.10-.027*sk(p));
+        const miss=isPartner(p)?.03:Math.max(.01,.10-.027*sk(p))*((STY[p.style]||0).miss??1);
         if(Math.random()<miss){p.cool=45;p.charging=false;p.swing=SW;p.stype='drive'}else aiHit(p);
       }else if(ri===2&&!p.diveTried&&depthOf(p)>=-1.5){
         p.diveTried=true;if(Math.random()<.3+.08*(isPartner(p)?1.6:sk(p)))diveHit(p,Math.random()<.5?'lob':'drive');

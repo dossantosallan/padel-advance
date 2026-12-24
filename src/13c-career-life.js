@@ -9,7 +9,7 @@ function h2hNote(k,win){
   if(k<0)return;carEnsure();const h=car.h2h[k]||(car.h2h[k]={w:0,l:0}),owed=h.l>=2&&h.l>h.w;
   if(win)h.w++;else h.l++;
   if(win&&owed){gain(car.focus,.25);pushNews('VINGANCA CONTRA '+teamKeyName(k)+'!')}
-  else if(!win&&h.l===2)pushNews(teamKeyName(k)+' VIRA SEU RIVAL');
+  else if(!win&&h.l===2)pushNews(teamKeyName(k)+' VIRA DESAFETO');
 }
 function newGoal(){
   const pos=myTeamPos(),r=Math.random();let g;
