@@ -1,6 +1,6 @@
 /* ---------- IA ---------- */
-const aiSpeed=p=>(isPartner(p)?1.05:(.82+.11*sk(p))*1.05)*.9*stamF(p);
-const humanSpeed=p=>(twoP?1.25:1.12+.045*attrOf(p).vel)*.9*stamF(p);
+const aiSpeed=p=>(isPartner(p)?1.05:(.96+.09*sk(p))*1.05)*.9*stamF(p);
+const humanSpeed=p=>(twoP?1.25:1.05+.07*attrOf(p).vel)*.9*stamF(p);
 function predictFor(team){
   const s={x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,w:b.w,sv:b.sv,bounces:b.bounces,mustBounce:b.mustBounce,spin:b.spin,kickV:b.kickV,out:b.out,corner:b.corner||0};
   const out=[];
@@ -11,7 +11,7 @@ function predictFor(team){
       else if((e==='wall'&&s.bounces===0&&sideOf(s.y)===team)||e==='out')stop=true;
     });
     if(stop)break;
-    if(sideOf(s.y)===team&&s.z<=19&&!(s.mustBounce&&s.bounces===0))out.push({x:s.x,y:s.y,t,b:s.bounces});
+    if(sideOf(s.y)===team&&s.z<=19&&!(s.mustBounce&&s.bounces===0))out.push({x:s.x,y:s.y,z:s.z,t,b:s.bounces});
   }
   return out;
 }
@@ -41,7 +41,9 @@ function homeYFor(p,weHit){
 function planTeam(team){
   const mates=P.filter(p=>p.team===team&&!isHuman(p)&&!p.hidden);
   const weHit=st==='play'&&b.lastTeam===team;
-  mates.forEach(p=>{p.tx=p.homeX;p.ty=homeYFor(p,weHit)});
+  mates.forEach(p=>{p.tx=p.homeX;p.ty=homeYFor(p,weHit);p.prepT=0;
+    /* rival que já leu você se posiciona antes */
+    if(team===1&&weHit&&!demo&&!twoP&&hab.n>=6&&kind!=='train'){const k=Math.min(sk(p),3.5)/3.5;p.tx=clamp(p.tx+hab.x*.3*k,8,92);if(habShare('lob')>.5)p.ty-=9*k}});
   if(st!=='play'||b.lastTeam===team||!mates.length)return;
   const cand=predictFor(team);if(!cand.length)return;
   const hu=P.find(q=>q.team===team&&isHuman(q));
@@ -64,9 +66,15 @@ function planTeam(team){
     if(!skip(q)){let d=1e9;for(const p of mates){if(p.dive>0)continue;const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<d){d=dd;best={p,q}}}}
   }
   if(best){
-    const p=best.p;if(p.readDelay>0)return;   /* ainda lendo a bola */
+    const p=best.p,q0=best.q;
+    if(q0.t<=30){p.prepT=q0.t;p.expZ=q0.z;p.prepOver=q0.z>16;p.rgVol=q0.b===0;p.hand=(q0.x-p.x)*rmOf(p)>=-1?'fh':'bh'}
+    if(p.intentN!==shotN){p.intentN=shotN;const S=STY[p.style]||STY.equil,on=P.some(o=>o.team!==team&&Math.abs(o.y-NET)<40);
+      p.intent=Math.random()<(on?1-(1-S.lobNet*.6)*(1-S.lob*.6)*.82:S.lob*.6)?'lob':'drive'}
+    if(p.readDelay>0)return;   /* ainda lendo a bola */
     const k=clamp(best.q.t/45,0,1),e=p.readErr||{x:0,y:0};
-    p.tx=best.q.x+e.x*k;p.ty=best.q.y+(team===0?3:-3)+e.y*k;
+    const over_=q0.z>16,sd=(p.intentS===shotN?p.side_:(p.side_=(q0.x-p.x)*rmOf(p)>=-3?1:-1));p.intentS=shotN;
+    /* fica de lado para a bola: forehand ou backhand, com espaço para o braço */
+    p.tx=clamp(q0.x-rmOf(p)*sd*(over_?2:5.5),4,96)+e.x*k;p.ty=best.q.y+(team===0?3:-3)+e.y*k;
   }
 }
 function constrain(p){p.x=clamp(p.x,3,97);p.y=p.team===0?clamp(p.y,NET+6,197):clamp(p.y,3,NET-6)}

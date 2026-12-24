@@ -25,14 +25,14 @@ function enterDemo(){
   resetRules();
   if(friendlySwap){if(save.base)profApply(save.base);save.base=null;friendlySwap=false;store()}
   mode='title';kind='demo';demo=true;twoP=false;paused=false;replay=null;replayPending=false;bo3=false;sets=[0,0];
-  setupTeams((Math.random()*PAIRS.length)|0,1.5);P[1].skill=P[0].skill=1.5;
+  setupTeams((Math.random()*PAIRS.length)|0,1.5);setAmb();P[1].skill=P[0].skill=1.5;
   pts=[0,0];games=[0,0];serveTeam=0;cur=0;setupServe();
 }
 function startMatch(k,oppId,skill,best3){
-  resetRules();mstReset();exclaim=null;lvlUps=[];
+  resetRules();mstReset();habReset();exclaim=null;lvlUps=[];
   kind=k;demo=false;twoP=k==='2p';opp=oppId;mode='game';paused=false;replay=null;replayPending=false;bo3=!!best3;sets=[0,0];
   pts=[0,0];games=[0,0];serveTeam=0;faults=0;partnerMode=['AUTO','AUTO'];
-  setupTeams(oppId,skill);rec.length=0;setupServe();sfx.game();
+  setupTeams(oppId,skill);setAmb();rec.length=0;setupServe();sfx.game();
 }
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function newTour(){
@@ -130,8 +130,9 @@ function update(){
       if(back()||prs(menu,'start')){store();if(nextAfterPlayer==='career'&&car){mode='career';cur=6}else enterDemo()}
       break;
     case 'options':{
-      nav(13);const dv=prs(menu,'right')-prs(menu,'left')||(prs(menu,'a')?1:0);
-      if(cur===12&&dv){save.opts.spr=save.opts.spr===false;for(const k in UIC)delete UIC[k];store();sfx.ui()}
+      nav(14);const dv=prs(menu,'right')-prs(menu,'left')||(prs(menu,'a')?1:0);
+      if(cur===13&&dv){save.opts.assist=!save.opts.assist;store();sfx.ui()}
+      else if(cur===12&&dv){save.opts.spr=rigOn()?'px':save.opts.spr==='px'?false:true;for(const k in UIC)delete UIC[k];store();sfx.ui()}
       else if(cur===10&&dv){save.opts.timing=!save.opts.timing;store();sfx.ui()}
       else if(cur===11&&dv){save.opts.crowd=!save.opts.crowd;applyLook();buildCrowd();store();sfx.ui()}
       else if(cur===9){if(prs(menu,'a')){mode='backup';cur=0;sfx.ui()}}

@@ -190,11 +190,10 @@ function drawSprite(p,X,Y,overlay){
 function drawPlayer(p){
   const[sx,sy]=proj(p.x,p.y,0),X=Math.round(sx),Y=Math.round(sy);
   const B=drawPlayerHD(p,X,Y);
-  if(p.swing>0&&p.swing>SW*.45){const t=1-p.swing/SW;cx.fillStyle='rgba(255,255,255,.4)';const tr=along(OVER.includes(p.stype)?[[X,B-7],[X,B-4],[X,B+4]]:[[X+12,B+5],[X+4,B+4],[X-4,B+2]],Math.max(0,t-.15));cx.fillRect(Math.round(tr[0]),Math.round(tr[1]),2,1)}
+  if(!rigOn()&&p.swing>0&&p.swing>SW*.45){const t=1-p.swing/SW;cx.fillStyle='rgba(255,255,255,.4)';const tr=along(OVER.includes(p.stype)?[[X,B-7],[X,B-4],[X,B+4]]:[[X+12,B+5],[X+4,B+4],[X-4,B+2]],Math.max(0,t-.15));cx.fillRect(Math.round(tr[0]),Math.round(tr[1]),2,1)}
   if(isHuman(p)){
     const mc=p===P[0]?ACC:BLU;
-    if(p.charging&&save.opts.timing!==false&&st==='play'&&canHit(p)){const ri=reachInfo(p,1),a=attrOf(p),dxx=Math.abs(b.x-p.x),dyy=depthOf(p),qq=clamp((1-clamp(Math.abs(dxx-5)/(8+.5*a.pre),0,1))*.4+(1-clamp(Math.abs(dyy+1)/8,0,1))*.6,0,1);R(X-5,Y+4,11,2,'#05071a');R(X-4,Y+4,9,1,ri!==1?'#3a3f6a':qq>.8?GRN:qq>.55?ACC:RED)}
-    if(p.charging){const pw=(.25+.75*p.charge)*(.75+.25*p.stam),w=Math.round(12*pw);R(X-7,B-21,14,4,'#05071a');R(X-6,B-20,w,2,pw<.55?GRN:pw<.85?ACC:RED)}
+    if(p.charging){const pw=(.25+.75*p.charge)*(.75+.25*p.stam),w=Math.round(12*pw);R(X-7,Y+5,14,4,"#05071a");R(X-6,Y+6,w,2,pw<.55?GRN:pw<.85?ACC:RED)}
     else if(st==='serve'&&server===p&&!toss){if(Math.floor(frame/16)%2)txt('SAQUE',clamp(X,24,136),B-27,mc,'center')}
     else if(st==='chase'&&chase&&chase.p===p){if(chase.ready?Math.floor(frame/5)%2:Math.floor(frame/14)%2)txt(chase.ready?'A!':'CORRE',clamp(X,24,136),B-27,chase.ready?RED:mc,'center')}
     else{const bb=Math.floor(frame/10)%2;R(X-1,B-19+bb,3,1,mc);R(X,B-18+bb,1,1,mc)}
@@ -227,12 +226,12 @@ function drawWorld(){
   for(const d of parts){const[px,py]=proj(d.x,d.y,(14-d.t)*.25);cx.fillStyle=`rgba(210,225,255,${d.t/28})`;cx.fillRect(Math.round(px),Math.round(py),1,1)}
   if(marker&&st==='play'&&b.bounces===0&&Math.floor(frame/6)%2){const[mx,my]=proj(marker.x,marker.y,0),X=Math.round(mx),Y=Math.round(my);R(X-2,Y-1,1,1,ACC);R(X+2,Y-1,1,1,ACC);R(X-1,Y,3,1,ACC);R(X-2,Y+1,1,1,ACC);R(X+2,Y+1,1,1,ACC);R(X,Y-1,1,3,ACC)}
   drawBallShadowHD();
-  for(const h of P)if(isHuman(h)&&h.charging&&st==='play'&&h===P[0]){const C=h.ctrl.cur,lv=aimLevel(h.aim||0),ty=h.team===0?(C.down?18:C.up?78:40):(C.down?182:C.up?122:160),[ax,ay]=proj(AIM_X[lv],ty,0);if(Math.floor(frame/6)%2){const X=Math.round(ax),Y=Math.round(ay);R(X-2,Y,5,1,ACC);R(X,Y-1,1,3,ACC)}}
+  drawAimHD();
   const items=P.filter(p=>!p.hidden).map(p=>({y:p.y,f:()=>drawPlayer(p)}));
   if(kind==='train'&&!demo)items.push({y:4,f:drawMachine});
   items.push({y:NET,f:drawNet},{y:b.y+.01,f:drawBall});
   items.sort((a,c)=>a.y-c.y).forEach(i=>i.f());
-  drawFxHD();
+  drawTimingHD();drawFxHD();
   if(flash){const[fx,fy]=proj(flash.x,flash.y,flash.z),X=Math.round(fx),Y=Math.round(fy)-1,r=flash.t>3?2:1;R(X-r,Y,2*r+1,1,'#ffffff');R(X,Y-r,1,2*r+1,'#ffffff')}
 }
 function drawHUD(){
@@ -272,6 +271,7 @@ function render(){
 function renderInner(){
   if(mode==='boot'){drawBoot();return}
   if(mode==='intro'){drawIntro();return}
+  const camOn=camBegin();
   cx.drawImage(getBg(),0,0,CW,CH);
   drawCrowd();
   cx.drawImage(getCourt(),0,0,CW,CH);
@@ -359,8 +359,8 @@ function renderInner(){
   if(mode==='cseason'){dim(.9);drawCSeason();return}
   if(mode==='options'){
     dim(.82);txt('OPCOES',80,40,ACC,'center',F16);const o=save.opts;
-    const rows=[['QUADRA',COURTS[o.court].n],['CAMERA',CAMS[o.cam].n],['40-40',o.golden?'OURO':'VANTAGEM'],['QUIQUE',o.marker?'MARCA':'NAO'],['BOTOES',BTNS[o.btn][0]],['SOM',o.sound?'SIM':'NAO'],['TELA',o.full?'CHEIA':'GBA'],['MUSICA',o.music?'SIM':'NAO'],['DICAS',o.tips?'SIM':'NAO'],['BACKUP','>'],['TEMPO GOLPE',o.timing!==false?'SIM':'NAO'],['TORCIDA',o.crowd?'SIM':'NAO'],['BONECOS',o.spr!==false?'NOVOS':'CLASSICOS']];
-    rows.forEach(([l,v],i)=>{const y=56+i*14,on=cur===i;txt(l,10,y,on?ACC:WHITE);txt(v,150,y,on?ACC:MUT,'right');
+    const rows=[['QUADRA',COURTS[o.court].n],['CAMERA',CAMS[o.cam].n],['40-40',o.golden?'OURO':'VANTAGEM'],['QUIQUE',o.marker?'MARCA':'NAO'],['BOTOES',BTNS[o.btn][0]],['SOM',o.sound?'SIM':'NAO'],['TELA',o.full?'CHEIA':'GBA'],['MUSICA',o.music?'SIM':'NAO'],['DICAS',o.tips?'SIM':'NAO'],['BACKUP','>'],['TEMPO GOLPE',o.timing!==false?'SIM':'NAO'],['TORCIDA',o.crowd?'SIM':'NAO'],['BONECOS',rigOn()?'ANIMADOS':o.spr==='px'?'PIXEL':'CLASSICOS'],['GOLPE',o.assist?'ASSISTIDO':'NO TEMPO']];
+    rows.forEach(([l,v],i)=>{const y=56+i*13,on=cur===i;txt(l,10,y,on?ACC:WHITE);txt(v,150,y,on?ACC:MUT,'right');
       if(on&&Math.floor(frame/16)%2)txt('<',150-v.length*8-12,y,ACC)});
     txt('CAMISA E VISUAL',80,242,MUT,'center');txt('EM PERSONAGEM',80,252,MUT,'center');
     txt('B VOLTAR',80,270,MUT,'center');
@@ -393,7 +393,7 @@ function renderInner(){
     txt('ATE '+nameMax()+' LETRAS',80,222,MUT,'center');txt('TECLADO OU A',80,240,MUT,'center');txt('START CONFIRMA',80,254,MUT,'center');
     return;
   }
-  drawWorld();
+  drawWorld();if(camOn)cx.restore();
   if(mode==='game'||mode==='result'||mode==='champion')drawHUD();
   if(mode==='result'){
     dim(.78);const win=twoP?true:resultW===0;

@@ -1,5 +1,5 @@
 /* ---------- regras ---------- */
-let toss=null,chase=null,hitstop=0,shake=0,lastShot={team:0,type:'drive',deep:true};
+let toss=null,chase=null,hitstop=0,shake=0,lastShot={team:0,type:'drive',deep:true,q:.58};
 const hq={fh:.6,bh:.6};
 function onEvent(e,v){
   if(e==='floor'&&v>.3)sfx.bounce();
@@ -55,7 +55,7 @@ function point(w,why){
   if(lastHitter&&['FORA!','NA REDE','NAO PASSOU'].includes(why)&&lastHitter.team===l)lastHitter.errs=(lastHitter.errs||0)+1;
   if(w===0&&why.startsWith('POR'))dailyPor=true;
   if(!demo)setMoods(w,why);
-  replayPending=!demo&&(why==='POR 3!'||why==='POR 4!');
+  replayPending=!demo&&(why==='POR 3!'||why==='POR 4!'||(!!pressure&&(why==='WINNER!'||why==='PONTO DELES')));
   if(replayPending)ptimer=80;
   const gw=tb?(pts[w]>=7&&pts[w]-pts[l]>=2):(pts[w]>=4&&(golden()||pts[w]-pts[l]>=2));
   if(gw){
@@ -96,7 +96,7 @@ function setupServe(keepFault){
     else if(p===recv){p.x=p.homeX>50?78:22;p.y=rT===0?190:10}
     else{p.x=p.homeX;p.y=rT===0?162:38}
     Object.assign(p,{tx:p.x,ty:p.y,vx:0,vy:0,swing:0,cool:0,moving:false,charging:false,charge:0,lunge:0,relPow:0,dive:0,split:0,react:0,readDelay:0,tossing:false,diveTried:false});
-    p.stam=Math.min(p===P[0]?stamCap:1,p.stam+.16*(p===P[0]&&kind==='car'&&car?(.4+.6*car.cond/100):1));p.mood=0;p.hf=false;p.hfUp=false;
+    p.stam=Math.min(p===P[0]?stamCap:1,p.stam+.16*(p===P[0]&&kind==='car'&&car?(.4+.6*car.cond/100):1));p.mood=0;p.hf=false;p.hfUp=false;p.rel=0;p.relWait=0;p.eta=null;p.prepT=0;p.lastR=9;p.wT=0;p.stress=0;
   });
   b.vx=b.vy=b.vz=0;b.w=0;b.lastTeam=serveTeam;b.bounces=0;b.serving=false;b.mustBounce=false;b.spin='none';b.out=null;b.outAx=null;b.cord=false;b.contra=false;b.trail=[];
   toss=null;chase=null;marker=null;st='serve';timer=0;updatePressure();
@@ -133,5 +133,6 @@ function doServe(s,pow,ctype){
   s.charging=false;s.tossing=false;s.swing=Math.round(SW*.7);s.stype='serve';st='play';sfx.hit(pow,.8,'serve');
   if(human){s.lbl=(cut?'CORTADO ':'LIFTADO ')+{t:'NO T',wide:'ABERTO',body:'CORPO'}[place];s.lblT=40}
   flash={x:b.x,y:b.y,z:b.z,t:6};rec.length=0;
+  s.hitAt=[b.x,b.y,b.z];lastShot={team:s.team,type:'serve',deep:false,q:.58};
   afterHit(s);
 }

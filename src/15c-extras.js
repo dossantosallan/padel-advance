@@ -108,6 +108,7 @@ function drawChangeEnds(){
   const y=96;cx.fillStyle='rgba(13,19,51,.95)';cx.fillRect(12,y,136,76);R(12,y,136,1,ACC);R(12,y+75,136,1,ACC);
   txt('TROCA DE LADO',80,y+8,ACC,'center');
   [0,1].forEach(t=>{const yy=y+28+t*18;txt(teamName(t).slice(0,10),20,yy,t===0?P[0].shirt:P[2].shirt);if(bo3)txt(String(sets[t]),112,yy,MUT);R(124,yy-2,14,11,'#1b2350');txt(String(games[t]),128,yy,WHITE)});
+  const ht=habTip();if(ht)txt(ht,80,y+64,BLU,'center');
 }
 
 /* ---------- primeira vez: escolher câmera e tela antes do menu ---------- */

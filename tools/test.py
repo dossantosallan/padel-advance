@@ -96,6 +96,17 @@ try{
     L[li]={need,ok:need==='r2only'?st_.r2>0&&st_.r1===0:st_[need]>0,st_};
   }
   out.lessons=L;
+  // golpe no tempo, mira separada da corrida e leitura do rival
+  const tm={};
+  const swing=(rel,right)=>{startMatch('friendly',0,1.5);const h=P[0];st='play';toss=null;h.x=50;h.y=165;h.vx=h.vy=0;P[1].x=5;P[1].y=195;b.lastTeam=1;b.bounces=0;b.serving=false;b.mustBounce=false;b.x=55;b.y=20;b.z=8;lastHitter=P[2];launch(55,146,60,.2,0);
+    let got=null,x0=h.x;const od=doHit;doHit=function(p,...r){od(p,...r);if(p===h&&!got)got={q:lastShot.q,vx:b.vx,x:h.x}};
+    for(let i=0;i<150&&!got;i++){frame++;pad1.prev={...pad1.cur};const armed=h.charging||i<20;let a=i>=20?1:0;if(h.charging&&h.eta&&h.eta.t-REL_T<=rel)a=0;if(!h.charging&&i>22)a=0;pad1.cur={left:0,right:right&&h.eta&&h.charging?1:0,up:0,down:0,a,b:0};stepGame()}
+    doHit=od;return got};
+  const avg=(r)=>{let s=0,n=0;for(let i=0;i<30;i++){const g=swing(r);if(g){s+=g.q;n++}}return n?+(s/n).toFixed(2):null};
+  tm.good=avg(0);tm.early=avg(9);tm.late=avg(-30);
+  const R1=swing(0,true);tm.aimVx=R1&&+R1.vx.toFixed(2);tm.moved=R1&&+Math.abs(R1.x-50).toFixed(1);
+  save.opts.assist=true;tm.assist=avg(0);save.opts.assist=false;
+  startMatch('friendly',0,2);for(let i=0;i<12;i++)habAdd(85,'drive');tm.tip=habTip();out.timing=tm;
   // ralis da demonstração
   enterDemo();let hits=0,points=0;const oh=doHit,op=point;
   for(let i=0;i<30000;i++){const lt=b.lastTeam,bn=st;stepGame();if(st==='point'&&bn==='play')points++}
@@ -124,6 +135,8 @@ with tempfile.TemporaryDirectory() as td:
             d_=o['drill'];check('treino jogavel na carreira',d_['kind']=='train' and d_['mode']=='cdrill' and d_['res'] is not None,json.dumps(d_))
             check('carreira: aposentadoria',o['retire']['retired'] and o['retire']['mode']=='cretire',str(o['retire']))
             for li,v in o['lessons'].items():check(f'escola: lição {int(li)+1}',v['ok'],json.dumps(v['st_']))
+            t2=o['timing'];check('golpe no tempo: limpo > cedo/tarde',t2['good']>.8 and t2['early']<t2['good']-.15 and t2['late']<t2['good']-.2 and .5<t2['assist']<t2['good'],json.dumps(t2))
+            check('mira nao arrasta o jogador',t2['aimVx']>.25 and t2['moved']<4,json.dumps(t2));check('rival le quem repete',t2['tip']=='ESPERAM NA DIREITA',str(t2['tip']))
             check('demonstração: pontos acontecem',o['demo']['points']>20,f"{o['demo']['points']} pontos em 30000 quadros")
 
 # ---------- 3. navegador ----------

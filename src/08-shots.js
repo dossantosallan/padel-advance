@@ -19,6 +19,7 @@ function reachInfo(p,sc){
 }
 const toMyWall=p=>p.team===0?b.vy>0:b.vy<0;
 function afterHit(p){
+  shotN++;
   b.pb=predictBounce();
   /* split step e leitura da bola pela dupla que vai receber */
   for(const q of P){
@@ -30,6 +31,8 @@ function afterHit(p){
       q.readDelay=Math.round(16-3.5*s);q.readErr={x:rnd(-1,1)*m,y:rnd(-1,1)*m*.7};
     }
   }
+  /* golpe limpo do jogador: menos tempo de leitura para eles */
+  if(isHuman(p)&&lastShot.q>.8)for(const q of P)if(q.team!==p.team)q.readDelay=Math.round(q.readDelay*1.3+4);
   planTeam(0);planTeam(1);
 }
 function contraLaunch(p,e){
@@ -49,6 +52,10 @@ function contraLaunch(p,e){
   const f=1+rnd(-1,1)*e*.006;b.vy*=f;b.vz+=rnd(-1,1)*e*.005;b.vx+=rnd(-1,1)*e*.006;
 }
 function doHit(p,type,tx,deep,pow,q,dy,short){
+  p.hitAt=[b.x,b.y,b.z];
+  /* pressão: golpe esticado ou correndo perde qualidade e sai curto e alto */
+  const human_=isHuman(p),S0=(p.dive>0?.9:type==='contra'?.3:stressOf(p))*(human_?1.24-.1*attrOf(p).pre:isPartner(p)?.85:.78-.075*sk(p)),weak0=clamp((S0-.32)/.6,0,1);
+  q=clamp(q-S0*(human_?.22:.4),.04,1);const weak=human_&&type!=='contra'?Math.max(weak0,clamp((.6-q)/.6,0,1)):weak0;p.stress=S0;
   const toTop=p.team===0,yy=a=>toTop?a:L-a,rm=rmOf(p),hs=p.hand==='bh'?-1:1;
   pow*=.75+.25*p.stam;
   if(pressure&&isHuman(p))pow=clamp(pow+rnd(-.09,.09),.2,1);
@@ -66,18 +73,23 @@ function doHit(p,type,tx,deep,pow,q,dy,short){
   else if(type==='volley'){ty=yy(short?rnd(76,84):deep?lerp(30,12,pow):lerp(64,30,pow));sp=2+.9*pow;w=-.25}
   else if(type==='contra'){ty=0;sp=1}
   else{ty=yy(deep?lerp(20,6,pow):lerp(46,16,pow));sp=(2.6+1.3*pow)*(p.hand==='bh'?.94:1);w=p.hand==='bh'?.1:.2}
-  sp*=.85+.15*q;
+  if(weak>0&&!OVER.includes(type)&&type!=='contra'){
+    if(type==='lob')ty=lerp(ty,yy(52),weak*.75);else if(type!=='drop'&&type!=='chiquita')ty=lerp(ty,yy(60),weak*.6);
+    sp*=1-.2*weak;if(type!=='lob')mn=(mn==null?2.5:mn)+4.5*weak}
+  sp*=human_?.8+.27*q:.85+.15*q;
   /* bola baixa (perto do chão): sai com mais margem sobre a rede e um pouco menos rápida */
   if(b.z<6&&(type==='drive'||type==='volley')){sp*=.88;mn=Math.max(mn||0,2.6)}
-  let e=(1-q)*12+pow*pow*5,kickMul=1,bad=null;
+  let e=(1-q)*(human_?17:12)+pow*pow*5,kickMul=1,bad=null;
   if(type==='volley')e*=.7;
   if(isHuman(p)){
-    const a=attrOf(p);sp*=.9+.04*a.for;e*=1.3-.1*a.pre;if(pressure)e*=Math.max(.9,1.4-.06*a.pre);if(OVER.includes(type))e*=1.25-.1*a.top;kickMul=(.9+.05*a.for)*(.94+.03*a.top);
+    const a=attrOf(p);sp*=.9+.04*a.for;e*=1.3-.1*a.pre;if(pressure)e*=Math.max(.9,1.4-.06*a.pre);if(OVER.includes(type))e*=1.25-.1*a.top;
+    if(q<.42&&type!=='contra'&&!(p.dive>0)&&Math.random()<(.42-q)*.8){const r=Math.random();bad=r<.45?'net':r<.75?'long':'wide'}
+    kickMul=(.9+.05*a.for)*(.94+.03*a.top);
   }else{
     const S=STY[p.style]||STY.equil,partner=isPartner(p);
     e+=partner?3:Math.max(2.5,13-3*sk(p))*.5;
     const inSp=Math.hypot(b.vx,b.vy);
-    const ue=((partner?.12:Math.max(.06,.22-.04*sk(p)))*S.ue+Math.max(0,inSp-1.8)*.12+({smash:.08,vibora:.05,bandeja:-.04,volley:-.03}[type]||0))*.68;
+    const ue=((partner?.07:Math.max(.03,.095-.016*sk(p)))*S.ue+Math.max(0,inSp-1.8)*.05+.55*Math.pow(S0,1.7)+({smash:.08,vibora:.05,bandeja:-.04,volley:-.03}[type]||0))*.68;
     if(type!=='contra'&&Math.random()<ue){const r=Math.random();bad=r<.38?'net':r<.72?'long':'wide'}
   }
   const kz=b.z;
@@ -95,17 +107,20 @@ function doHit(p,type,tx,deep,pow,q,dy,short){
   p.stam=Math.max(0,p.stam-(.012+pow*.012));
   flash={x:b.x,y:b.y,z:b.z,t:6};
   const LB={smash:'REMATE',bandeja:'BANDEJA',vibora:'VIBORA',drop:'DEJADA',lob:'GLOBO',volley:'VOLEIO',contra:'CONTRAPARED',chiquita:'CHIQUITA',bajada:'BAJADA',rulo:'RULO'};
-  if(isHuman(p)){p.lbl=type==='contra'?'CONTRAPARED':q>.82?(LB[type]?LB[type]+'!':'PERFEITO'):dy<-4?'CEDO':dy>2.5?'TARDE':(LB[type]||'');p.lblT=p.lbl?42:0}
+  if(isHuman(p)){p.lbl=type==='contra'?'CONTRAPARED':q>.82?(LB[type]?LB[type]+'!':'PERFEITO'):dy<-4.2?'CEDO':dy>2.2?'TARDE':(LB[type]||'');p.lblT=p.lbl?42:0}
   else if(LB[type]&&type!=='lob'&&type!=='volley'){p.lbl=LB[type];p.lblT=42}
   if(type==='smash'||type==='vibora'||type==='rulo'||type==='bajada')sfx.smash();else if(type==='lob'||type==='contra')sfx.lob();else sfx.hit(pow,q,type);
+  if((type==='smash'||type==='rulo'||type==='vibora')&&!demo)camPunch(type==='vibora'?.5:1);
   if(type==='smash'||type==='rulo'){hitstop=4;if(pow>.7)shake=Math.max(shake,6)}else if(isHuman(p)&&q>.82)hitstop=3;
   lastShot={team:p.team,type,deep:Math.abs(p.y-NET)>70,q};b.land=null;lastHitter=p;
   if(p===P[0]&&mst&&!demo)mst.shots[type]=(mst.shots[type]||0)+1;
   afterHit(p);
 }
-function humanHit(h,pow,contra){
-  const a=attrOf(h),C=h.ctrl.cur,dx=Math.abs(b.x-h.x),dy=depthOf(h);
-  const q=clamp((1-clamp(Math.abs(dx-5)/(8+.5*a.pre),0,1))*.4+(1-clamp(Math.abs(dy+1)/8,0,1))*.6,0,1);
+function humanHit(h,pow,contra,err){
+  const a=attrOf(h),C=h.ctrl.cur,dx=Math.abs(b.x-h.x);let dy=depthOf(h);
+  const lat=1-clamp(Math.abs(dx-5)/(8+.5*a.pre),0,1),tq=err==null?.72:timeQ(h,err),q=clamp(tq*.72+lat*.32,0,1);
+  if(err!=null&&!contra)dy=clamp(-1-err*.55,-7,5);
+  if(tq>=1&&lat>.4)pow=Math.min(1,pow*1.08);
   h.hand=handFor(h);hq[h.hand]=hq[h.hand]*.8+q*.2;
   let type;
   const deepPos=Math.abs(h.y-NET)>55;
@@ -114,8 +129,11 @@ function humanHit(h,pow,contra){
   else if(b.z>16)type=h.ctype==='b'?'bandeja':C.up?'vibora':C.down?'rulo':'smash';
   else if(h.ctype==='b')type=C.up?'chiquita':'lob';
   else type=C.up?'drop':'drive';
-  const lv=aimLevel(h.aim||0),tx=AIM_X[lv]+(lv===0?rnd(-8,8):rnd(-3,3));
+  const am=h.aim||0,tx=aimX(am)+(Math.abs(am)<.15?rnd(-8,8):rnd(-3,3));
   doHit(h,type,tx,C.down,pow,contra?Math.max(q,.5):q,contra?0:dy,C.up);
+  if(h.team===0)readRivals(clamp(tx,0,100),type);
+  /* globo bom: a dupla deles recua, é hora de subir */
+  if(type==='lob'&&q>.6&&(h.stress||0)<.5&&P.some(r=>r.team!==h.team&&!r.hidden&&Math.abs(r.y-NET)<45)){const m=P.find(r=>r.team===h.team&&r!==h&&!r.hidden);if(m){m.lbl='SOBE!';m.lblT=45}}
 }
 /* Peixinho: bola fora do alcance normal; devolve mal e fica no chão */
 function diveHit(p,type){
@@ -129,21 +147,21 @@ function aiHit(p){
   const opp=P.filter(q=>q.team!==p.team);
   const oppNet=opp.every(q=>Math.abs(q.y-NET)<40);
   let type='drive';
-  const r=Math.random();
+  const r=Math.random(),told=p.intentN===shotN,easy=b.z>9&&Math.abs(p.y-NET)<48&&stressOf(p)<.3&&Math.hypot(b.vx,b.vy)<2;
   if(b.offWall&&b.z>9&&Math.abs(p.y-NET)>55&&Math.random()<.5)type='bajada';
   else if(b.z>17&&Math.abs(p.y-NET)<48){type=(b.z>19&&r<S.smash)?'smash':Math.random()<S.vib?'vibora':'bandeja';if(type==='smash'&&Math.random()<.25)type='rulo'}
   else if(b.z>19&&r<.3)type='bandeja';
   else if(oppNet&&Math.abs(p.y-NET)>55&&b.z<8&&Math.random()<.15)type='chiquita';
-  else if(b.z<12&&((oppNet&&Math.random()<S.lobNet*.6)||Math.random()<S.lob*.6))type='lob';
+  else if(b.z<12&&(told?p.intent==='lob':(oppNet&&Math.random()<S.lobNet*.6)||Math.random()<S.lob*.6))type='lob';
   else if(Math.random()<S.drop&&Math.abs(p.y-NET)<50)type='drop';
   /* tática: globo em quem está colado na rede, deixadinha em quem está no fundo */
   const netOpp=opp.filter(q=>Math.abs(q.y-NET)<30),deepOpp=opp.filter(q=>Math.abs(q.y-NET)>62);
-  if(type==='drive'&&b.z<12&&netOpp.length&&Math.random()<.2)type='lob';
+  if(!told&&type==='drive'&&b.z<12&&netOpp.length&&Math.random()<.2)type='lob';
   else if(type==='drive'&&deepOpp.length===2&&Math.abs(p.y-NET)<40&&Math.random()<.16)type='drop';
   /* alvo: espaço vazio, o backhand do jogador humano, o mais cansado ou o meio da dupla */
   let best=50,bs=-1;
   for(const c of[12,30,50,70,88]){const s=Math.min(...opp.map(q=>Math.abs(q.x-c)))+Math.random()*10;if(s>bs){bs=s;best=c}}
-  const r2=Math.random(),hu=opp.find(isHuman);
+  const r2=easy&&Math.random()<.35+.15*sk(p)?1:Math.random(),hu=opp.find(isHuman);
   if(hu&&r2<.22+clamp((hq.fh-hq.bh)*1.2,0,.3))best=clamp(hu.x-rmOf(hu)*12,8,92);
   else if(r2<.5&&Math.abs(opp[0].stam-opp[1].stam)>.18){const t=opp[0].stam<opp[1].stam?opp[0]:opp[1];best=clamp(t.x+rnd(-6,6),8,92)}
   else if(r2<.68)best=clamp((opp[0].x+opp[1].x)/2,15,85);
@@ -154,7 +172,7 @@ function aiHit(p){
   if(S.lefty&&Math.random()<.4)best=Math.random()<.5?12:88;
   if(type==='smash'&&Math.random()<.4)best=Math.random()<.5?10:90;
   const s=isPartner(p)?1.6:sk(p);
-  const q=rnd(.35+.1*Math.min(s,3),1),pow=clamp(rnd(.35,.8)+s*.04+S.pow+(type==='smash'?.15:0),.25,1);
+  const q=rnd(.5+.09*Math.min(s,3),1),pow=clamp((easy?.12:0)+rnd(.35,.8)+s*.04+S.pow+(type==='smash'?.15:0),.25,1);
   p.hand=handFor(p);
   doHit(p,type,best,Math.random()<.3,pow,q,(1-q)*rnd(-6,4));
 }

@@ -6,30 +6,22 @@ function humanStep(h){
   const pa=prs(pd,'a'),pb=prs(pd,'b'),isServer=st==='serve'&&server===h;
   if(isServer&&toss)return;
   if((pa||pb)&&!isServer&&h.swing===0&&canHit(h)&&reachInfo(h,1)===2){diveHit(h,pb?'lob':'drive');return}
-  if(!h.charging&&(pa||pb)&&(h.swing===0||isServer)){h.charging=true;h.charge=0;h.ctype=pa?'a':'b';h.lastD=1e9;h.hand=handFor(h);h.aim=0}
-  if(h.charging&&!isServer){const as=pressure?1/9:1/14;if(C.left)h.aim=Math.max(-2,(h.aim||0)-as);if(C.right)h.aim=Math.min(2,(h.aim||0)+as)}
-  if(h.charging){
-    h.charge=Math.min(1,h.charge+1/(44-2*attrOf(h).for));
-    if(isServer){if(!C[h.ctype])startToss(h,.25+.75*h.charge,h.ctype)}
-    else{
-      h.hand=handFor(h);
-      const wantC=h.ctype==='b'&&C.down&&b.bounces>0&&toMyWall(h);
-      if(canHit(h)&&reachInfo(h,1)===1){
-        if(wantC){if(depthOf(h)>2)humanHit(h,.25+.75*h.charge,true)}
-        else{
-          const d=Math.hypot(b.x-h.x,b.y-h.y);
-          if(depthOf(h)>=-1.5||(d>h.lastD&&d>10))humanHit(h,.25+.75*h.charge);
-          else h.lastD=d;
-        }
-      }
-      if(h.charging&&!C[h.ctype]){h.charging=false;h.swing=SW;h.stype=h.ctype==='b'?'lob':'drive';h.relPow=.25+.75*h.charge}
-    }
-  }
+  trackDirs(h,C);
+  if(!h.charging&&(pa||pb)&&!(h.rel>0||h.relWait>0)&&(h.swing<=3||isServer))armShot(h,C,pa,isServer);
+  const armed=(h.charging||h.rel>0||h.relWait>0)&&!isServer;
+  if(armed){const r0=h.run0||(h.run0={}),mine=h.eta||!h.charging;
+    /* enquanto a bola não vem para o seu alcance, a seta ainda corre; depois disso, seta nova é mira */
+    for(const k of DIRS)if(!C[k])r0[k]=false;else if(!mine)r0[k]=true;
+    if(h.charging){const as=pressure?1/8:1/11,r0=h.run0||{};if(C.left&&!r0.left)h.aim=Math.max(-2,(h.aim||0)-as);if(C.right&&!r0.right)h.aim=Math.min(2,(h.aim||0)+as)}}
+  if(isServer){if(h.charging){h.charge=Math.min(1,h.charge+1/(44-2*attrOf(h).for));if(!C[h.ctype])startToss(h,.25+.75*h.charge,h.ctype)}}
+  else stepStroke(h,C);
   if(!h.charging&&h.swing>SW*.3&&h.relPow&&canHit(h)&&reachInfo(h,1)===1){const pw=h.relPow;h.relPow=0;humanHit(h,pw)}
   if(h.swing===0)h.relPow=0;
   let mx=C.right-C.left,my=C.down-C.up;
   if(isServer){my=0;if(h.charging)mx=0}
-  const n=Math.hypot(mx,my),sp=humanSpeed(h)*(h.charging?.62:h.swing>0?.55:1);
+  /* golpe armado: a corrida que já vinha continua mais lenta; seta nova só mira */
+  if(armed){const r=h.run0||{};mx=(r.right?1:0)-(r.left?1:0);my=(r.down?1:0)-(r.up?1:0)}
+  const n=Math.hypot(mx,my),sp=humanSpeed(h)*(armed?(h.eta||!h.charging?.72:.86):h.charging?.62:h.swing>0?.6:1);
   accel(h,n?mx/n*sp:0,n?my/n*sp:0,n?.22:.3);
   h.x+=h.vx;h.y+=h.vy;h.moving=Math.hypot(h.vx,h.vy)>.12;
   if(isServer){const r=h.homeX>50;h.x=clamp(h.x,r?54:6,r?94:46)}
@@ -71,7 +63,7 @@ function stepGame(){
     }
     p.ready=st==='play'&&b.lastTeam!==p.team&&!p.moving;
     if(p.swing>0)p.swing--;if(p.cool>0)p.cool--;if(p.lblT>0)p.lblT--;if(p.lunge>0)p.lunge--;
-    if(p.dive>0)p.dive--;if(p.split>0)p.split--;if(p.react>0)p.react--;if(p.readDelay>0)p.readDelay--;
+    if(p.prepT>0)p.prepT--;if(p.dive>0)p.dive--;if(p.split>0)p.split--;if(p.react>0)p.react--;if(p.readDelay>0)p.readDelay--;
     if(p.moving){p.stam=Math.max(0,p.stam-.0009);p.anim++;if(p.anim%8===0&&parts.length<40)parts.push({x:p.x+rnd(-1,1),y:p.y,t:14})}
     else p.stam=Math.min(1,p.stam+.0004);
   }
@@ -101,6 +93,8 @@ function stepGame(){
       if(ri===1&&depthOf(p)>1&&toMyWall(p)&&Math.min(b.y,L-b.y)<20&&b.z<14&&Math.random()<.04){doHit(p,'contra',50,false,.6,rnd(.5,.9),0);if(st!=='play')break;continue}
       /* no fundo, deixa quicar quando a bola vai cair dentro */
       if(ri===1&&b.bounces===0&&Math.abs(p.y-NET)>55&&b.z>.6&&b.pb&&sideOf(b.pb.y)===p.team&&b.pb.y>=0&&b.pb.y<=L&&b.pb.x>=0&&b.pb.x<=W)continue;
+      /* espera a bola chegar perto do corpo, se ela ainda está se aproximando */
+      if(ri===1){const lt=(b.x-p.x)*rmOf(p),rd=Math.hypot(lt/(lt>=0?14:11),depthOf(p)/12);if(rd>.46&&rd<(p.lastR??9)-.02&&(p.wT=(p.wT||0)+1)<14){p.lastR=rd;continue}p.lastR=9;p.wT=0}
       if(ri===1){
         const miss=isPartner(p)?.03:Math.max(.01,.10-.027*sk(p));
         if(Math.random()<miss){p.cool=45;p.charging=false;p.swing=SW;p.stype='drive'}else aiHit(p);
