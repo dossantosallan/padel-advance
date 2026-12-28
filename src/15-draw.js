@@ -263,9 +263,11 @@ const preview={team:0,homeX:50,x:0,y:0,swing:0,stype:'drive',moving:true,anim:0,
 /* o canvas tem o dobro da resolução lógica (320x576): a interface desenha em 160x288 com escala 2,
    e as partes em 16 bits desenham direto nos pixels físicos dentro de hi() */
 const SCL=2;
+let DPX=1;   /* pontos do canvas por ponto do jogo (320): 2 na partida, 3 nos menus */
+function setDpx(k){if(DPX===k&&cv.width===320*k)return;DPX=k;cv.width=320*k;cv.height=576*k;try{cv.style.imageRendering=k>2?'auto':''}catch(_){}}
 function hi(fn){cx.save();cx.scale(1/SCL,1/SCL);try{fn()}finally{cx.restore()}}
 function render(){
-  cx.setTransform(SCL,0,0,SCL,0,0);cx.imageSmoothingEnabled=false;
+  setDpx(mode==='boot'||mode==='intro'||mode==='game'&&!paused?2:3);cx.setTransform(SCL*DPX,0,0,SCL*DPX,0,0);cx.imageSmoothingEnabled=false;
   if(shake>0&&mode==='game'&&!paused){R(0,0,CW,CH,NAVY);cx.save();cx.translate(Math.round(rnd(-2,2)),Math.round(rnd(-2,2)));renderInner();cx.restore()}else renderInner();
 }
 function renderInner(){

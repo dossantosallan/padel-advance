@@ -221,7 +221,7 @@ function drawTabWeek(){
 }
 function drawTabHome(){
   const H=car.home;cx.drawImage(roomCanvas(H),0,0);
-  const sp=meSprite(1);ellH(108,286,22,5,'rgba(0,0,0,.32)');cx.drawImage(sp,58,186,96,104);
+  drawFig(meLook(1),108,286,2.2);
   uPanel(164,250,150,42,'#1a2254','#ff7ab0');uIcon('heart',168,254,1);uT('FELICIDADE',192,255,WHITE);uBar(192,266,114,happy()/100,'#ff7ab0');uT('-'+Math.round(15*happy()/100)+'% CANSACO',192,278,MUT);
   Rh(0,300,320,202,'#070a1e');Rh(0,300,320,2,'#2b3470');
   const nt=(car.trophies||[]).length,cl=CARLIST.find(c=>c.k===H.car);
@@ -239,7 +239,7 @@ function drawTabCareer(){
   const ct=car.contract,rows=[['TITULOS NA TEMPORADA',car.seasonTitles],['TITULOS NA CARREIRA',(car.trophies||[]).length],['MELHOR RANKING','#'+(car.best<999?car.best:'-')],['PATROCINIO',(ct?ct.n:sponsor()[1])+' '+money$(salary())]];
   rows.forEach(([l,v],i)=>{uT(l,14,176+i*16,MUT);uT(String(v),306,176+i*16,WHITE,'right')});
   const bt=[['news','NOTICIAS',()=>{uiRet='career';mode='cnews'}],['trophy','TROFEUS',()=>{mode='ctw';trSel=null;uiFocus=null}],['evo','NUMEROS',()=>{uiRet='career';mode='cstats'}],['cal','AGENDA E MAPA',()=>{mode='ccal';cur=Math.min(car.week,SEASON_W-1)}]];
-  bt.forEach(([ic,lab,fn],i)=>{const x=6+(i%2)*157,y=254+Math.floor(i/2)*62,f=uiHit('c'+lab,x,y,151,54,fn);uPanel(x,y,151,54,'#1a2254','#3a4488');uIcon(ic,x+8,y+10,2);uT(lab.slice(0,12),x+44,y+22,WHITE);if(f)uFocus(x,y,151,54)});
+  bt.forEach(([ic,lab,fn],i)=>{const x=6+(i%2)*157,y=254+Math.floor(i/2)*62,f=uiHit('c'+lab,x,y,151,54,fn);uPanel(x,y,151,54,'#1a2254','#3a4488');uIcon(ic,x+8,y+10,2);uT(lab.slice(0,14),x+44,y+22,WHITE);if(f)uFocus(x,y,151,54)});
   uT(car.circ==='BR'?'BPT: TOP 5 PODE IR PARA A GIRA':'GIRA EUROPEIA: FIQUE NO TOP 48',160,386,MUT,'center');
 }
 function drawTabOpts(){
@@ -264,7 +264,7 @@ function drawTrophyWall(){hi(()=>{uiBegin();
   const T_=car.trophies||[];subHeader('trophy','TROFEUS',T_.length+'');
   TR_GROUPS.forEach(([title,codes,col],gi)=>{const y=48+gi*104;Rh(8,y,304,15,'#05071a');uT(title,160,y+4,col,'center');
     codes.forEach((c,i)=>{const n=T_.filter(t=>t.c===c).length,x=12+i*76,id='tr'+c,f=uiHit(id,x,y+18,72,78,()=>{trSel=c});
-      uTrophy(x+20,y+22,2,CATS[c].col,!n);Rh(x+6,y+60,60,12,'#c8a060');Rh(x+7,y+61,58,10,n?'#e8c888':'#7a6040');uT('x'+n,x+36,y+63,'#3a2214','center');uT(CATS[c].s.slice(0,8),x+36,y+76,n?WHITE:'#8a7a6a','center');
+      uTrophy(x+20,y+22,2,CATS[c].col,!n);Rh(x+6,y+60,60,12,'#c8a060');Rh(x+7,y+61,58,10,n?'#e8c888':'#7a6040');uT('x'+n,x+36,y+63,'#3a2214','center');uT(CATS[c].s.slice(0,10),x+36,y+76,n?WHITE:'#8a7a6a','center');
       if(f||trSel===c)uFocus(x+2,y+18,68,72)});
     uBevel(8,y+90,304,7,'#8a5a30',.2);for(let i=0;i<4;i++)Rh(8,y+97+i,304,1,`rgba(0,0,0,${(.45-i*.1).toFixed(2)})`)});
   const sel=trSel||(uiFocus&&uiFocus.startsWith('tr')?uiFocus.slice(2):null);

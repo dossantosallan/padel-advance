@@ -228,7 +228,7 @@ with tempfile.TemporaryDirectory() as td:
             check('atraso do toque: aprende, limita a 3 e melhora o golpe',-3<=v['comp']<-2.5 and abs(v['fix'][0])<.1 and v['fix'][1]==0 and v['fix'][2]==3 and v['max']==-3 and v['rival']==-3 and v['assist']==0 and v['q'][1]>v['q'][0]+.02,json.dumps(v))
             check('resumo da partida',v['sum']==[1,2,'{"bandeja":2,"drive":1}'],str(v['sum']))
             check('qualidade automatica: desce, volta e nao pisca',v['perf'][0]==0 and v['perf'][1]>=1 and v['perf'][2]==3 and v['perf'][3]<3 and v['flips']<=14 and v['leve']==3 and v['alta']==0,str([v['perf'],v['flips'],v['leve'],v['alta']]))
-            check('opcoes: 16 itens sem repetir',v['opts']==','.join(str(i) for i in range(16)),v['opts'])
+            check('opcoes: 15 itens sem repetir',v['opts']==','.join(str(i) for i in range(16) if i!=6),v['opts'])
             k=o['skills'];check('golpes conquistados e habilidades',k['novo']=='contra,chiquita,bajada,vibora,rulo' and k['amistoso']=='vibora' and k['semVibora']=='smash' and k['aprende'] and k['comVibora']=='vibora' and k['custo']==2000 and k['nivel']==3 and k['pend']==1 and k['escolhe'] and not k['repete'] and k['ativa'] and not k['foraAmistoso'] and k['antiga'] and k['ids']==24,json.dumps(k))
             q=o['itens'];T=lambda *k:all(q[x] is True for x in k)
             check('itens: catalogo coerente',q['cat']==q['ids'] and q['cat']>=60 and T('kitSlots','cidades','nomes','traco'),json.dumps(q))

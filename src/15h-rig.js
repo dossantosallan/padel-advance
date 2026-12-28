@@ -4,8 +4,28 @@
    no ângulo da câmera, e a raquete encontra a bola de verdade no contato.
    Eixos locais do atleta: r = direita, f = frente, z = cima (1 = 1 metro). Canhoto = espelho em r. */
 const rigOn=()=>save.opts.spr===undefined||save.opts.spr===true;
-const RG=104,RGX=52,RGY=82;                      /* tamanho do quadro e posição dos pés */
-const rgZ=new Float32Array(RG*RG),rgM=new Uint8Array(RG*RG),rgL=new Uint8Array(RG*RG),rgG=new Uint8Array(RG*RG);
+let RG=104,RGX=52,RGY=82;                      /* tamanho do quadro e posição dos pés */
+let rgZ=new Float32Array(RG*RG),rgM=new Uint8Array(RG*RG),rgL=new Uint8Array(RG*RG),rgG=new Uint8Array(RG*RG);
+/* o quadro pode ser desenhado em 1x, 2x ou 3x: a escala vem do tamanho do canvas de destino */
+const RGB_={1:{n:104,Z:rgZ,M:rgM,L:rgL,G:rgG}};
+function rigSize(k){let b_=RGB_[k];if(!b_){const n=104*k,q=n*n;b_=RGB_[k]={n,Z:new Float32Array(q),M:new Uint8Array(q),L:new Uint8Array(q),G:new Uint8Array(q)}}RG=b_.n;RGX=52*k;RGY=82*k;rgZ=b_.Z;rgM=b_.M;rgL=b_.L;rgG=b_.G}
+function rigRender(g,p,A,yaw,S,el,extra){const k=g.canvas&&g.canvas.width?Math.max(1,Math.round(g.canvas.width/104)):1;if(k===1)return rigRaw(g,p,A,yaw,S,el,extra);
+  rigSize(k);try{rigRaw(g,p,A,yaw,S*k,el,extra);if(extra&&extra.rp)extra.rp=[extra.rp[0]/k,extra.rp[1]/k]}finally{rigSize(1)}}
+const rigCv=k=>{const c=document.createElement('canvas');c.width=c.height=104*k;return c};
+/* resolução fina: contorno de 2 pontos, linhas internas e escrita direta de 32 bits só na caixa ocupada */
+const pk32=c=>(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0,rigIm={};
+function resolveFine(g,cols,S){
+  const n=RG,im=rigIm[n]||(rigIm[n]=g.createImageData(n,n)),o=im._u||(im._u=new Uint32Array(im.data.buffer)),M=rgM,G=rgG,Z=rgZ,d=S*.075,n2=2*n;
+  let y0=n,y1=0,x0=n,x1=0;for(let y=0;y<n;y+=2)for(let x=0,r=y*n;x<n;x+=2)if(M[r+x]){if(y<y0)y0=y;if(y>y1)y1=y;if(x<x0)x0=x;if(x>x1)x1=x}
+  y0=Math.max(2,y0-4);x0=Math.max(2,x0-4);y1=Math.min(n-3,y1+4);x1=Math.min(n-3,x1+4);o.fill(0);
+  const C=cols.map(r=>r?r.map(pk32):null),K=cols.map(r=>r?pk32([r[5][0]*.4|0,r[5][1]*.36|0,r[5][2]*.52|0]):0);
+  for(let y=y0;y<=y1;y++)for(let i=y*n+x0,e=y*n+x1;i<=e;i++){const m=M[i];
+    if(!m){const q=M[i-1]||M[i+1]||M[i-n]||M[i+n]||M[i-2]||M[i+2]||M[i-n2]||M[i+n2]||M[i-n-1]||M[i-n+1]||M[i+n-1]||M[i+n+1];if(q)o[i]=K[q];continue}
+    const gi=G[i],zl=Z[i]-d;let L_=rgL[i];
+    if(G[i-1]!==gi&&M[i-1]&&Z[i-1]<zl||G[i+1]!==gi&&M[i+1]&&Z[i+1]<zl||G[i-n]!==gi&&M[i-n]&&Z[i-n]<zl||G[i+n]!==gi&&M[i+n]&&Z[i+n]<zl)L_=L_>2?L_-2:0;
+    o[i]=C[m][L_]}
+  g.putImageData(im,0,0);
+}
 const M_=['skin','shirt','shirt2','shorts','hair','shoe','rk','rkF','sock','band','eye','grip','sole','shirt3','shirt4','shortD','shoeD','hat','hat2','wr','lens','rkC'];
 const MI={};M_.forEach((k,i)=>MI[k]=i+1);
 /* pose = vetor: quadril(3) inclinação, tombo, giro | raquete(3) direção(3) | mão livre(3) | pé E(3) pé D(3) | salto */
@@ -75,7 +95,7 @@ function rampOf(c){let r=RAMPS[c];if(r)return r;const a=hex(c),lum=(a[0]*.3+a[1]
   return RAMPS[c]=[mk(sh,.62),mk(sh,.4),mk(sh,.2),a,mk(hl,lum>.8?.6:.3),mk(sh,.86)]}
 const NOG={},GTM=[0,MI.shirt,MI.shirt2,MI.shirt3,MI.shirt4];
 /* desenha a pose P_ (vetor) no canvas g do atleta; p.gear = itens vestidos (13j-items.js) */
-function rigRender(g,p,A,yaw,S,el,extra){
+function rigRaw(g,p,A,yaw,S,el,extra){
   rgZ.fill(1e9);rgM.fill(0);rgS=S;rgC=Math.cos(el);rgN=Math.sin(el);rgYc=Math.cos(yaw);rgYs=Math.sin(yaw);rgMir=p.lefty?-1:1;
   const j=A[21],hip=[A[0],A[1],A[2]+j],pi=A[3],ro=A[4],tw=A[5];
   const up=vn([Math.sin(ro),Math.sin(pi)*Math.cos(ro),Math.cos(pi)*Math.cos(ro)]);
@@ -142,6 +162,7 @@ function rigRender(g,p,A,yaw,S,el,extra){
   if(!pk||pk[0]!==p.gear||pk[1]!==p.skin||pk[2]!==p.shirt||pk[3]!==p.shirt2||pk[4]!==p.shorts||pk[5]!==p.hair||pk[6]!==p.shoe||pk[7]!==rk||pk[8]!==p.band||pk[9]!==p.acc||pk[10]!==p.accC||pk[11]!==p.shirt3||pk[12]!==p.shirt4||pk[13]!==p.punho){
     p._pk=[p.gear,p.skin,p.shirt,p.shirt2,p.shorts,p.hair,p.shoe,rk,p.band,p.acc,p.accC,p.shirt3,p.shirt4,p.punho];
     cols=p._pc=[null,p.skin||'#f2c18d',p.shirt,p.shirt2||p.shirt,p.shorts||'#1b1b2a',p.hair||'#3b2416',p.shoe||'#f0f0f4',rk,gR?gR.e:shd(rk,rk==='#23233a'||rk==='#1c1c2a'?.35:-.35),gF&&gF.k||'#ffffff',p.gear&&p.punho||p.band||(acc?p.accC:'#ffffff')||'#ffffff','#1b1222','#2a2a34','#8a90a0',p.shirt3||p.shirt2||p.shirt,p.shirt4||p.shirt2||p.shirt].concat(p.gear?[gS?gS.d:null,gF?gF.d:null,gH?gH.c:null,gH?gH.d||gH.c:null,gW?(gW.t===2?gW.d:gW.c):null,gW?gW.c:null,gR?gR.d:null]:[]).map(c=>c?rampOf(c.length===7?c:'#888888'):null);}
+  if(RG>104){resolveFine(g,cols,S);return}
   const im=g.createImageData(RG,RG),o=im.data;
   for(let y=0;y<RG;y++)for(let x=0;x<RG;x++){const i=y*RG+x,m=rgM[i],k=i*4;
     if(!m){ /* contorno */
@@ -222,16 +243,16 @@ const _spr2=drawSpriteHD;
 drawSpriteHD=function(p,X,Y){
   if(!rigOn())return _spr2(p,X,Y);
   if(p.demo3d||sprFit){ /* miniatura do menu */
-    if(silH)return Y-40;const g=rigThumb(p);cx.imageSmoothingEnabled=false;cx.drawImage(g,Math.round(X-RGX),Math.round(Y-RGY));return Y-40}
+    if(silH)return Y-40;const g=rigThumb(p);cx.imageSmoothingEnabled=false;cx.drawImage(g,Math.round(X-RGX),Math.round(Y-RGY),RG,RG);return Y-40}
   const a=an0(p);
-  if(!a.g){const c=document.createElement('canvas');c.width=c.height=RG;a.c=c;a.g=c.getContext('2d')}
+  const rk_=perfLv>=2?1:2;if(!a.g||a.k!==rk_){a.k=rk_;a.c=rigCv(rk_);a.g=a.c.getContext('2d');a.first=0}
   if(silH)return Y-46;
   const n=a.f<0||frame<a.f?2:frame-a.f;
   if(n>=2||a.first!==1){rigStep(p,Math.min(n,6));a.f=frame;a.first=1;
-    const S=29.5*(spriteK()/2.9)*(.9+.15*p.y/L);rigRender(a.g,p,a.A,Math.round(a.yaw/(Math.PI/12))*Math.PI/12,S,rigEl(),a);a.S=S;
+    const S=29.5*(spriteK()/2.9)*(.9+.15*p.y/L);rigRender(a.g,p,a.A,Math.round(a.yaw/(Math.PI/18))*Math.PI/18,S,rigEl(),a);a.S=S;
     const fx=p.gear&&p.gear.rk&&p.gear.rk.fx;if(fx){if(!a.tr)a.tr=[];if(a.sw&&a.sw.t<13)a.tr.unshift([X-RGX+a.rp[0],Y-RGY+a.rp[1]]);else a.tr.pop();if(a.tr.length>5)a.tr.pop()}}
   if(p.gear&&p.gear.rk&&p.gear.rk.fx)rigTrail(a.tr,p.gear.rk.fx);
-  cx.imageSmoothingEnabled=false;cx.drawImage(a.c,Math.round(X)-RGX,Math.round(Y)-RGY);
+  cx.imageSmoothingEnabled=false;cx.drawImage(a.c,Math.round(X)-RGX,Math.round(Y)-RGY,RG,RG);
   return Math.round(Y-(a.A[2]+.86+a.A[21])*a.S*Math.cos(rigEl()));
 };
 /* rastro discreto das raquetes lendárias */
@@ -240,7 +261,7 @@ const rgTh={};
 function rigThumb(p){
   const f=p.moving?Math.floor((p.anim||0)/2)%16:0,key=[p.team,f,p.moving,p.shirt,p.shirt2,p.pat,p.shorts,p.hair,p.skin,p.hs,p.acc,p.accC,p.shoe,p.rktC,p.lefty,p.band,p.shirt3,p.shirt4,p.punho,p.gear?p.gear.key:''].join('|');
   if(rgTh[key])return rgTh[key];if(Object.keys(rgTh).length>120)for(const k in rgTh)delete rgTh[k];
-  const c=document.createElement('canvas');c.width=c.height=RG;const g=c.getContext('2d');
+  const c=rigCv(2),g=c.getContext('2d');
   let A=PZ({hip:[0,0,.87],pi:.05,H:[.36,.32,1.12],D:[.12,.2,1],lh:[-.32,.12,.9],lf:[-.16,0,0],rf:[.16,.04,0]}),yaw=(p.team?Math.PI:0)+.35;
   if(p.moving){const ph=f/16*Math.PI*2;A=legsRun(PZ({pi:.25,tw:Math.sin(ph)*.2,H:[.38,.36-.2*Math.sin(ph),1.08],D:[.1,.45,.85],lh:[-.34,.2+.32*Math.sin(ph),1.05]}),0,1,ph,.9)}
   rigRender(g,p,A,yaw,24,.25,null);return rgTh[key]=c;

@@ -87,7 +87,7 @@ const nameMax=()=>nameTarget==='team'?10:8;
 function nav(n){if(prs(menu,'up')){cur=(cur+n-1)%n;sfx.ui()}if(prs(menu,'down')){cur=(cur+1)%n;sfx.ui()}}
 const back=()=>prs(menu,'b');
 function update(){
-  readInput();frame++;joyGuide();if(sharing)return;if(cheer>0)cheer--;
+  readInput();frame++;joyGuide();gameBtns();if(sharing)return;if(cheer>0)cheer--;
   switch(mode){
     case 'boot':stepBoot();break;
     case 'intro':stepIntro();break;
@@ -142,7 +142,6 @@ function update(){
         const o=save.opts;sfx.ui();
         if(sel===0){o.court=(o.court+COURTS.length+dv)%COURTS.length;buildCrowd()}
         else if(sel===1)setCam(1-o.cam);
-        else if(sel===6){o.full=!o.full;applyScreen()}
         else if(sel===2)o.golden=!o.golden;
         else if(sel===3)o.marker=!o.marker;
         else if(sel===4){o.btn=(o.btn+BTNS.length+dv)%BTNS.length;applyBtn()}
@@ -311,11 +310,10 @@ function update(){
     case 'game':
       if(prs(menu,'start')&&st!=='replay'){paused=!paused;pauseCur=0;sfx.ui();break}
       if(paused){
-        if(prs(menu,'up')||prs(menu,'down')){pauseCur=(pauseCur+(prs(menu,'down')?1:4))%5;sfx.ui()}
+        if(prs(menu,'up')||prs(menu,'down')){pauseCur=(pauseCur+(prs(menu,'down')?1:3))%4;sfx.ui()}
         if(prs(menu,'a')){
           if(pauseCur===0)paused=false;
           else if(pauseCur===1){setCam(1-save.opts.cam);sfx.ui()}
-          else if(pauseCur===3){save.opts.full=!save.opts.full;store();applyScreen();sfx.ui()}
           else if(pauseCur===2){save.opts.sound=!save.opts.sound;store();unlock();if(save.opts.sound)beep(660,.05)}
           else if(kind==='train'){if(careerDrill)abortCareerDrill();else{paused=false;mode='school';cur=train.li==null?LESSONS.length:train.li}}
           else if(kind==='car'&&car&&car.tour){paused=false;resultW=1;const inj=tourMatchDone(false,false);careerResultLines(false,'',inj);mode='cdone'}

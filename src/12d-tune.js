@@ -5,7 +5,7 @@
 const RING_N=['CURTO','NORMAL','LONGO'],RING_W=[2.4,3.6,5.2],QUAL_N=['AUTO','ALTA','LEVE'];
 const ringOpt=()=>{const v=save.opts.ring;return v===0||v===2?v:1};
 /* tela de opções em três grupos: imagem, jogo, som */
-const OPT_ORD=[0,1,6,15,12,11, 13,14,10,3,2,8,4, 5,7,9],OPT_GAP=OPT_ORD.map((_,i)=>i<6?0:i<13?5:10);
+const OPT_ORD=[0,1,15,12,11, 13,14,10,3,2,8,4, 5,7,9],OPT_GAP=OPT_ORD.map((_,i)=>i<5?0:i<12?5:10);
 const OPT_TIP={14:'TEMPO PARA SOLTAR',15:'AUTO: SE AJUSTA SO',13:'VOCE SOLTA NA HORA',10:'MOSTRAR NA BOLA',3:'ONDE A BOLA CAI',2:'NO 40 IGUAIS',12:'DESENHO DOS ATLETAS',4:'TAMANHO NA TELA'};
 const TC_MAX=3,TC_MIN=12;
 const tcOf=()=>save.tc||(save.tc={n:0,m:0});

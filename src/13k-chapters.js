@@ -209,7 +209,7 @@ function chapDuo(k,team){
   const o=pairObj(k),kt=o.kit||{shirt:o.c,shirt2:'#24305e',pat:o.pat,shorts:'#24305e'};
   return o.p.map((q,i)=>thumbP({...kt,hs:q[1],hair:q[2],skin:typeof q[3]==='number'?SKINS[q[3]]:q[3],...(bossOf(k)===5&&i?{acc:0,band:'#3fa0ff'}:{})},team))}
 function drawFig(p,x,y,s,sil){const c=rigThumb(p);let g=c;
-  if(sil)g=uCache('sil'+sil+[p.shirt,p.hs,p.hair,p.team].join(),RG,RG,()=>{cx.drawImage(c,0,0);cx.globalCompositeOperation='source-in';cx.fillStyle=sil;cx.fillRect(0,0,RG,RG);cx.globalCompositeOperation='source-over'});
+  if(sil)g=uCache('sil'+sil+[p.shirt,p.hs,p.hair,p.team].join(),RG*2,RG*2,()=>{cx.drawImage(c,0,0);cx.globalCompositeOperation='source-in';cx.fillStyle=sil;cx.fillRect(0,0,RG*2,RG*2);cx.globalCompositeOperation='source-over'});
   else ellH(x,y,15*s,4*s,'rgba(4,8,30,.45)');
   cx.imageSmoothingEnabled=false;cx.drawImage(g,Math.round(x-RGX*s),Math.round(y-RGY*s),RG*s,RG*s)}
 /* cenário do capítulo: a cidade, a quadra e o marco de cada fase */
@@ -248,7 +248,7 @@ function okBtn(y,lab,act){const f=uiHit('ok',30,y,260,36,act);uBtn(30,y,260,36,l
 function drawCapIn(){
   const n=car.chap.n,K=CHAP[n];if(!K){mode='career';return}
   uT('CAPITULO '+n,160,12,MUT,'center');uT(K.n,160,26,ACC,'center',16);chapScene(n,16,52,false);
-  K.t.forEach((l,i)=>uT(l,160,264+i*14,WHITE,'center'));const y=chapGoals(n,298);
+  K.t.forEach((l,i)=>uT((i&&!/[.!?]$/.test(K.t[i-1])?CONT:'')+l,160,264+i*14,WHITE,'center'));const y=chapGoals(n,298);
   uT('CHEFE NA '+CHAP[n].at,160,y+12,RED,'center');okBtn(526,'COMECAR',()=>{car.chap.intro=0;store();mode='career';carTab=0;uiFocus=null;sfx.game()});
 }
 function drawCapOut(){
@@ -262,7 +262,7 @@ function drawCapOut(){
   okBtn(504,'CONTINUAR',()=>{car.chap.out=null;fx.length=0;store();mode='career';carTab=0;uiFocus=null});
 }
 function drawChap(){
-  const C=car.chap;uGrad(0,0,320,38,'#1a2254','#070a1e',4);Rh(0,38,320,2,ACC);const fb=uiHit('back',0,0,44,38,()=>{mode='career';uiFocus=null});uT('<',14,12,fb?ACC:WHITE,'left',16);uT('CAPITULOS',48,12,ACC,'left',16);uT(Math.min(5,C.n-1)+'/5',306,15,GRN,'right');
+  const C=car.chap;mHead('CAPITULOS',Math.min(5,C.n-1)+' de 5',GRN,()=>{mode='career';uiFocus=null});
   for(let i=1;i<=5;i++){const x=6+(i-1)*62,on=chSel===i,dn=C.done[i],f=uiHit('cp'+i,x,46,60,30,()=>{chSel=i;sfx.ui()});uPanel(x,46,60,30,on?'#2b3a86':'#141a40',on?ACC:dn?GRN:'#3a4488');uT(String(i),x+(dn?20:30),57,on?ACC:dn?GRN:i===C.n?WHITE:'#5a6294','center');if(dn)checkBox(x+32,55,true);if(f)uFocus(x,46,60,30)}
   const n=chSel,K=CHAP[n],lock=n>C.n;uT(K.n,160,88,lock?'#6a72a8':WHITE,'center',16);
   Rh(62,110,196,112,'#05071a');cx.drawImage(sceneCanvas(K.city),64,112,192,106);if(lock){Rh(64,112,192,106,'rgba(5,7,26,.78)');uT('EM BREVE',160,160,MUT,'center')}else if(C.done[n])uT(C.done[n]===2?'JA SUPERADO':'CONCLUIDO',160,206,GRN,'center');

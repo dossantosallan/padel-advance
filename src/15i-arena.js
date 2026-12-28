@@ -74,7 +74,7 @@ function drawGlassFx(){
     if(CAM===CAMS[1]&&rigOn()&&perfLv<1){
       const refl=(poly,mir,al)=>{const Q=[];for(const p of P){const m=!p.hidden&&p._an&&p._an.c&&mir(p);if(m&&m[2]>.04)Q.push([p,m])}if(!Q.length)return;
         cx.save();pathOf(poly);cx.clip();cx.imageSmoothingEnabled=false;
-        for(const[p,m]of Q){const[X,Y]=P2(m[0],m[1],0);cx.globalAlpha=al*m[2];cx.save();cx.translate(Math.round(X),Math.round(Y));cx.scale(m[3]?-1:1,1);cx.drawImage(p._an.c,-RGX,-RGY);cx.restore()}
+        for(const[p,m]of Q){const[X,Y]=P2(m[0],m[1],0);cx.globalAlpha=al*m[2];cx.save();cx.translate(Math.round(X),Math.round(Y));cx.scale(m[3]?-1:1,1);cx.drawImage(p._an.c,-RGX,-RGY,RG,RG);cx.restore()}
         cx.restore()};
       refl([P2(0,0,0),P2(100,0,0),P2(100,0,30),P2(0,0,30)],p=>p.y<52?[p.x,-p.y*.8,1-p.y/60,0]:null,.3);
       for(const X of[0,100])for(const[y0,y1]of[[0,40],[160,200]])refl([P2(X,y0,0),P2(X,y1,0),P2(X,y1,30),P2(X,y0,30)],p=>{const d=Math.abs(p.x-X);return d<34&&p.y>y0-12&&p.y<y1+12?[X===0?-p.x*.7:200-p.x+(p.x-100)*-.0-(100-p.x)*.3,p.y,1-d/40,1]:null},.32);

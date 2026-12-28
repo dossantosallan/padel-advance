@@ -81,7 +81,7 @@ function drawSkAttr(){
     MARKS.forEach((m,j)=>{const x=bx+Math.round(bw*m/99),c=perkAt(k,j)?GRN:v>=m?RED:'#8a92c8';Rh(x-1,y+33,3,16,'#05071a');Rh(x,y+33,1,16,c);uT(String(m),x,y+52,c,'center')});
     if(v<99){Rh(bx,y+66,bw,3,'#05071a');Rh(bx,y+66,Math.round(bw*clamp(car.prog[k]/costAt(v),0,1)),3,BLU)}
     uT(foc?'FOCO DO TREINO':'',16,y+72,ACC);if(f)uFocus(6,y,308,84)});
-  uT('NOS MARCOS 60, 75 E 90 VOCE',160,482,WHITE,'center');uT('ESCOLHE UMA HABILIDADE',160,496,WHITE,'center');
+  uT('NOS MARCOS 60, 75 E 90 VOCE',160,482,WHITE,'center');uT(CONT+'ESCOLHE UMA HABILIDADE',160,496,WHITE,'center');
   uT('NOS JOGOS SOBE O QUE VOCE MAIS USA',160,520,MUT,'center');
 }
 function drawSkShots(){

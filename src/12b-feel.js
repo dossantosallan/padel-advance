@@ -62,7 +62,7 @@ function finishCareerDrill(){
 }
 function abortCareerDrill(){careerDrill=null;car.money+=400;kind='car';mode='career';paused=false;car.msg='TREINO CANCELADO'}
 function drawDrillMenu(){hi(()=>{uiBegin();uiBg();
-  const f0=uiHit('back',0,0,44,38,()=>{mode='career'});uGrad(0,0,320,38,'#1a2254','#070a1e',4);Rh(0,38,320,2,ACC);uT('<',14,12,f0?ACC:WHITE,'left',16);uIcon('evo',40,4,1.6);uT('TREINO',74,12,ACC,'left',16);uT(money$(car.money),310,15,GRN,'right');
+  mHead('TREINO',money$(car.money),GRN,()=>{mode='career'});
   uT('ESCOLHA O TREINO DA SEMANA',160,52,MUT,'center');
   DRILLS.forEach((D,i)=>{const y=70+i*74,f=uiHit('dr'+i,8,y,304,66,()=>startCareerDrill(i));uPanel(8,y,304,66,'#1a2254',f?ACC:'#3a4488');
     uT(D.n,18,y+10,WHITE,'left',16);uT(D.d,18,y+32,MUT);uT('MELHORA '+({vel:'VELOCIDADE',for:'FORCA',pre:'PRECISAO',top:'JOGO POR CIMA'})[D.a],18,y+46,BLU);uT('$400',304,y+12,ACC,'right');uT('8 BOLAS',304,y+46,MUT,'right');if(f)uFocus(8,y,304,66)});
