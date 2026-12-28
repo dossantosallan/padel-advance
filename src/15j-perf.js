@@ -38,6 +38,7 @@ function arenaCanvas(){
 function drawArena(){
   if(crowdOn()){cx.drawImage(getBg(),0,0,CW,CH);drawCrowd();cx.drawImage(getCourt(),0,0,CW,CH);if(perfLv>=2)drawVignette()}
   else cx.drawImage(arenaCanvas(),0,0,CW,CH);
+  adTexts();
 }
 /* a câmera anda poucos pixels: repete só a faixa que ficaria descoberta */
 function arenaEdges(dx,dy){

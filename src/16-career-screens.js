@@ -1,5 +1,5 @@
 /* ---------- telas da carreira ---------- */
-function catBadge(code,x,y){const c=CATS[code];cx.font=F8;const w=cx.measureText(c.s).width+6;R(x-w/2,y-2,w,11,'#05071a');R(x-w/2,y-2,w,1,c.col);txt(c.s,x,y,c.col,'center')}
+function catBadge(code,x,y){const c=CATS[code];hi(()=>mTag(c.s,x*2,y*2+8,c.col))}
 function bar(x,y,w,v,col){R(x,y,w,5,'#05071a');R(x+1,y+1,Math.round((w-2)*clamp(v,0,1)),3,col)}
 function drawCareerHub(){
   depthEnsure();

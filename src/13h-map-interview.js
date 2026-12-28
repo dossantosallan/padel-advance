@@ -38,7 +38,7 @@ function mapPt(m,lon,lat){const M=MAPS[m],w=(M.lon[1]-M.lon[0])*M.cos*M.k,h=Math
   const ox=(MAP_W-w)/2,oy=(MAP_H-h)/2;return[ox+(lon-M.lon[0])*M.cos*M.k,oy+Math.abs(lat-M.lat[0])*M.k]}
 const MAPC={};
 function mapCanvas(m){
-  if(MAPC[m])return MAPC[m];const M=MAPS[m],c=document.createElement('canvas');c.width=MAP_W;c.height=MAP_H;const g=c.getContext('2d');
+  if(MAPC[m])return MAPC[m];const M=MAPS[m],c=document.createElement('canvas');c.width=MAP_W*4;c.height=MAP_H*4;const g=c.getContext('2d');if(g)g.scale(4,4);
   const keep=cx;cx=g;
   try{
     R(0,0,MAP_W,MAP_H,M.other);
@@ -49,13 +49,13 @@ function mapCanvas(m){
     for(const pl of M.polys){const q=P(pl);for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];sLine(a[0],a[1],b[0],b[1],M.landHi)}}
     for(const pl of M.borders||[]){const q=P(pl);for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let j=0;j<n;j+=2)R(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,1,1,'#2c6a34')}}
     for(const pl of M.lagoons||[])sPoly(P(pl),M.sea);
-    for(const[t,lo,la]of M.label){const[x,y]=mapPt(m,lo,la);cx.globalAlpha=.35;txt(t,x,y,'#ffffff','center');cx.globalAlpha=1}
+    for(const[t,lo,la]of M.label){const[x,y]=mapPt(m,lo,la);cx.globalAlpha=.35;txt(t,x,y,'#ffffff','center',F16);cx.globalAlpha=1}
   }finally{cx=keep}
   return MAPC[m]=c;
 }
 function drawSeasonMap(selW){
   const m=car.circ==='BR'?'BR':'EU',C=calOf(car.circ),X=MAP_X,Y=MAP_Y;
-  R(X-2,Y-2,MAP_W+4,MAP_H+4,'#05071a');cx.drawImage(mapCanvas(m),X,Y);
+  R(X-2,Y-2,MAP_W+4,MAP_H+4,'#05071a');cx.drawImage(mapCanvas(m),X,Y,MAP_W,MAP_H);
   const pt=city=>{const g=GEO[city];if(!g)return null;const p=mapPt(m,g[0],g[1]);return[X+Math.round(p[0]),Y+Math.round(p[1])]};
   /* todas as etapas da temporada */
   C.forEach(e=>{const p=pt(e[0]);if(p)R(p[0]-1,p[1]-1,3,3,'#05071a'),R(p[0],p[1],1,1,CATS[e[1]].col)});

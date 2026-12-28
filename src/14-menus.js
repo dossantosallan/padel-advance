@@ -92,9 +92,9 @@ function update(){
     case 'boot':stepBoot();break;
     case 'intro':stepIntro();break;
     case 'title':{
-      nav(6);
+      nav(canInstall()?7:6);
       if(prs(menu,'a')||prs(menu,'start')){
-        sfx.ui();
+        sfx.ui();if(cur===6){openInstall();break}
         /* o atleta só é criado dentro do modo carreira */
         if(cur===0){mode='cmenu';cur=0}
         else if(cur===1){mode='chal';cur=0}

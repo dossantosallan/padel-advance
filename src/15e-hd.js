@@ -21,7 +21,7 @@ function gEll(g,x0,y0,rx,ry,c){g.fillStyle=c;for(let y=-Math.ceil(ry);y<=Math.ce
 const ADS=[['#d8241e','#ffffff','PADEL'],['#1b2a6a','#ffd23f','ADVANCE'],['#108a50','#ffffff','AURORA'],['#f2f2f2','#1b2350','NOVA ONDA'],['#ff8a1c','#1b1b1b','RAIZ'],['#2e86ff','#ffffff','FAROL'],['#1b1b2a','#7fd0ff','VOLTA'],['#ffd23f','#1b1b2a','ALTITUDE']];
 function hdLed(g,y,x0,x1,h,seed){gR(g,x0-2,y-2,x1-x0+4,h+4,'#05060c');let i=seed||0;
   for(let x=x0;x<x1;x+=52,i++){const a=ADS[i%ADS.length],w=Math.min(52,x1-x);gR(g,x,y,w,h,a[0]);gR(g,x,y,w,1,shd(a[0],.35));gR(g,x,y+h-1,w,1,shd(a[0],-.3));gR(g,x+w-1,y,1,h,'rgba(0,0,0,.4)');
-    if(w>22){g.font='bold 7px monospace';g.fillStyle=a[1];g.textAlign='center';g.textBaseline='middle';g.fillText(a[2],x+w/2,y+h/2+.5)}
+    if(w>22)(g.canvas._ads||(g.canvas._ads=[])).push([a[2],x+w/2,y+h/2,Math.min(12,h+1),a[1],w-6]); /* o nome é escrito por cima, em alta: adTexts */
     for(let k=x;k<x+w;k+=2)gR(g,k,y+h-2,1,1,'rgba(0,0,0,.18)')}}
 function buildBgHD(C){
   const[c,g]=hdMk(HW,HH),T=CAM.oy*2,Bt=(CAM.oy+CAM.h)*2,aer=CAM===CAMS[0];
@@ -258,31 +258,5 @@ function drawBallShadowHD(){
   if(b.out&&b.z<=-5)return;if(!(b.x>=-2&&b.x<=102&&b.y>=-2&&b.y<=202))return;
   const[sx,sy]=P2(b.x,b.y,0),rw=b.z<3?4.5:b.z<10?3.6:2.8,al=clamp(.5-b.z*.01,.18,.5);
   hi(()=>{ellH(sx,sy,rw,1.6,`rgba(0,0,20,${al.toFixed(2)})`)});
-}
-const HUD_FONT='8px "Press Start 2P", monospace';
-function htxt(s,x,y,c,al){cx.font=HUD_FONT;cx.textAlign=al||'left';cx.textBaseline='top';cx.fillStyle='#05071a';cx.fillText(s,x+1,y+1);cx.fillStyle=c;cx.fillText(s,x,y)}
-function drawHUDHD(){
-  if(kind==='train'){drawTrainHUD();return}
-  hi(()=>{
-    Rh(0,0,HW,64,'#070a1e');for(let y=0;y<64;y+=2)Rh(0,y,HW,1,'rgba(255,255,255,.015)');Rh(0,62,HW,1,'#7a6418');Rh(0,63,HW,1,ACC);
-    const lab=ptsLabels(),tag=kind==='car'&&car&&car.tour?car.tour:null;
-    const right=tag?250:HW-46;
-    const row=(y,t)=>{
-      const col=teamCol(P[t*2]),srv=serveTeam===t;
-      Rh(6,y,6,24,col);Rh(6,y,6,2,shd(col,.4));Rh(12,y,right-12,24,srv?'#1a2250':'#121838');Rh(12,y,right-12,1,'rgba(255,255,255,.08)');
-      htxt(teamName(t).slice(0,13),18,y+8,WHITE);
-      const xG=right-74;
-      if(srv){ellH(xG-14,y+12,3.6,3.6,'#1a1020');ellH(xG-14,y+12,2.7,2.7,'#dfff3a');Rh(xG-16,y+10,2,1,'#ffffff')}
-      if(bo3){Rh(xG,y+3,20,18,'#05071a');htxt(String(sets[t]),xG+10,y+8,MUT,'center')}
-      Rh(xG+24,y+3,20,18,'#2b3470');htxt(String(games[t]),xG+34,y+8,WHITE,'center');
-      Rh(xG+48,y+2,24,20,ACC);Rh(xG+48,y+2,24,1,'#fff2a0');cx.font=HUD_FONT;cx.textAlign='center';cx.fillStyle='#05071a';cx.fillText(lab[t],xG+60,y+8);
-    };
-    row(5,0);row(33,1);
-    if(pressure&&(st==='serve'||st==='play')&&(frame>>4)%2){cx.font=HUD_FONT;const w=cx.measureText(pressure).width+16;Rh(160-w/2,68,w,16,'#05071a');Rh(160-w/2+1,69,w-2,14,'#c0302a');Rh(160-w/2+1,69,w-2,1,'#ff7a6a');htxt(pressure,160,72,WHITE,'center')}
-    if(tag){Rh(254,5,60,52,'#121838');Rh(254,5,60,1,CATS[tag.code].col);
-      htxt(CATS[tag.code].s.slice(0,7),284,10,CATS[tag.code].col,'center');htxt(({2:'FINAL',4:'SEMI',8:'QUART',16:'OIT',32:'1aR'})[tag.cur.length]||'',284,24,WHITE,'center');
-      htxt('P:'+partnerMode[0][0],284,40,P[1].lblT>0?ACC:MUT,'center')}
-    else{Rh(HW-42,5,36,52,'#121838');htxt('P:'+partnerMode[0][0],HW-24,14,P[1].lblT>0?ACC:MUT,'center');if(kind==='2p')htxt('P:'+partnerMode[1][0],HW-24,40,P[2].lblT>0?ACC:MUT,'center')}
-  });
 }
 function spriteHDTo(g,p,X,Y){const keep=cx;cx=g;try{silH='#1a1020';for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]]){cx.translate(ox,oy);drawSpriteHD(p,X,Y);cx.translate(-ox,-oy)}silH=null;drawSpriteHD(p,X,Y)}finally{silH=null;cx=keep}}

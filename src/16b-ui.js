@@ -12,7 +12,7 @@ function uShadow(x,y,w,h){Rh(x+3,y+4,w,h,'rgba(0,0,0,.38)');Rh(x+1,y+2,w,h,'rgba
 function uBevel(x,y,w,h,col,d=.14){uGrad(x,y,w,h,shd(col,d),shd(col,-d),4);Rh(x,y,w,1,shd(col,.4));Rh(x,y,1,h,shd(col,.22));Rh(x,y+h-1,w,1,shd(col,-.45));Rh(x+w-1,y,1,h,shd(col,-.3))}
 function uPanel(x,y,w,h,col='#1a2254',edge='#3a4488',hi){uShadow(x,y,w,h);Rh(x,y,w,h,'#05071a');uGrad(x+1,y+1,w-2,h-2,shd(col,.1),shd(col,-.18),5);Rh(x+1,y+1,w-2,1,edge);Rh(x+1,y+2,w-2,1,'rgba(255,255,255,.06)');Rh(x+1,y+h-2,w-2,1,'rgba(0,0,0,.35)');if(hi)Rh(x+1,y+1,3,h-2,hi)}
 function uBar(x,y,w,v,col){Rh(x,y,w,7,'#05071a');Rh(x+1,y+1,w-2,5,'#0a0e28');const f=Math.max(0,Math.round((w-2)*clamp(v,0,1)));if(f>0){uGrad(x+1,y+1,f,5,shd(col,.25),shd(col,-.3),3);Rh(x+1,y+1,f,1,shd(col,.55));Rh(x+f,y+1,1,5,shd(col,.6))}}
-function uT(s,x,y,c,al,sz){cx.font=(sz||8)+'px "Press Start 2P", monospace';cx.textAlign=al||'left';cx.textBaseline='top';cx.fillStyle='#05071a';cx.fillText(s,x+1,y+1);cx.fillStyle=c;cx.fillText(s,x,y)}
+function uT(s,x,y,c,al,sz){sz=sz||8;const big=sz>=12;mT(s,x,y+sz*.5,big?(sz>=16?23:19):13.5,c,al,big,al==='center'?2*Math.min(x,320-x)-8:al==='right'?x-6:314-x)}
 function uBtn(x,y,w,h,lab,col,on,ic){uShadow(x,y,w,h);Rh(x,y,w,h,'#05071a');uBevel(x+1,y+1,w-2,h-2,col,.16);Rh(x+3,y+3,w-6,Math.floor(h/3),'rgba(255,255,255,.1)');Rh(x+1,y+h-4,w-2,3,shd(col,-.45));
   if(ic==='play'){const cy=y+h/2;gPoly(cx,[[x+14,cy-8],[x+14,cy+8],[x+27,cy]],'#05071a');gPoly(cx,[[x+16,cy-5],[x+16,cy+4],[x+23,cy]],shd(col,.25))}else if(ic)uIcon(ic,x+8,y+h/2-10,1.2);uT(lab,x+w/2+(ic?9:0),y+h/2-5,col===ACC?'#05071a':WHITE,'center');if(on)uFocus(x,y,w,h)}
 function uFocus(x,y,w,h){const b=(frame>>3)%2?ACC:'#fff2a0',L=6;for(const[px,py,sx,sy]of[[x-2,y-2,1,1],[x+w+1,y-2,-1,1],[x-2,y+h+1,1,-1],[x+w+1,y+h+1,-1,-1]]){Rh(sx>0?px:px-L+1,py,L,2,b);Rh(px,sy>0?py:py-L+1,2,L,b)}}
@@ -129,7 +129,7 @@ function roomRaw(H){
   for(let i=0;i<18;i++)Rh(0,i,320,1,`rgba(0,0,0,${(.35-i*.019).toFixed(3)})`);
   for(let i=0;i<14;i++){const a=(.3-i*.02).toFixed(3);Rh(i,0,1,300,`rgba(0,0,0,${a})`);Rh(319-i,0,1,300,`rgba(0,0,0,${a})`)}
 }
-const roomCanvas=H=>uCache(roomKey(H),320,300,()=>roomRaw(H));
+const roomCanvas=H=>uCache(roomKey(H),640,600,()=>{cx.scale(2,2);roomRaw(H)});   /* em dobro, para os letreiros saírem nítidos */
 /* o próprio atleta, com o visual do perfil */
 function meLook(team,me=save.me){return dress({team,shirt:SHIRTS[me.shirt],shirt2:KIT2[me.c2],pat:me.pat,shorts:KIT2[me.c2]===SHIRTS[me.shirt]?'#f4f4f4':KIT2[me.c2],hair:HAIRS[me.hair],skin:SKINS[me.skin],hs:HS[me.hs],acc:me.acc,accC:ACCS[me.accC],shoe:SHOES[me.shoe],rktC:RKTC[me.rkt],lefty:!!me.lefty,
   x:50,y:150,homeX:50,swing:0,stype:'drive',moving:false,anim:0,charging:false,charge:0,hand:'fh',lunge:0,ready:false,split:0,dive:0,mood:0,first:me.name||''},gearOf(me))}
@@ -202,7 +202,7 @@ function drawTabWeek(){
   cx.drawImage(sceneCanvas(Wk.city),34,84,252,140);Rh(33,83,254,1,'#05071a');Rh(34,84,252,1,'rgba(255,255,255,.35)');
   cx.drawImage(uCache('fade252',252,44,()=>{for(let j=0;j<44;j++){const f=j/44;cx.fillStyle='#0b0f2a';for(let i=0;i<252;i++)if(BAY4[j&3][i&3]/16<f*.92)cx.fillRect(i,j,1,1)}}),34,180);
   uT(Wk.city.slice(0,15),40,200,WHITE,'left',Wk.city.length>12?12:16);
-  cx.font='8px "Press Start 2P", monospace';const bw=Math.max(56,cx.measureText(cat.s).width+12);uShadow(38,88,bw,18);Rh(38,88,bw,18,'#05071a');uBevel(39,89,bw-2,16,cat.col,.18);uT(cat.s,38+bw/2,93,'#05071a','center');
+  cx.font=FM6(13.5);const bw=Math.max(56,cx.measureText(cat.s).width+12);uShadow(38,88,bw,18);Rh(38,88,bw,18,'#05071a');uBevel(39,89,bw-2,16,cat.col,.18);uT(cat.s,38+bw/2,93,'#05071a','center');
   if(o.length>1){const f=uiHit('opt',236,88,48,18,()=>{car.pick=((car.pick||0)+1)%o.length;store()});Rh(236,88,48,18,'rgba(5,7,26,.8)');uT('< '+((car.pick||0)+1)+'/2 >',260,93,ACC,'center');if(f)uFocus(236,88,48,18)}
   uT('CAMPEAO '+cat.pts[0]+(cat.nat?' BPT':' PTS'),14,230,WHITE);uT(money$(Wk.cost)+(Wk.far?' LONGE':' PERTO'),306,230,Wk.far?ACC:MUT,'right');
   const req=Wk.code==='MF'?(el?'CLASSIFICADO!':'SO TOP 8 DO BPT'):cat.nat?'ABERTO A TODOS':Wk.code==='FI'?(el?'CLASSIFICADO!':'SO TOP 8 DUPLAS'):(car.pick||0)===0&&car.wc===car.week?'CONVITE!':cat.req<99?'TOP '+cat.req+' DUPLAS':'ABERTO';
@@ -220,7 +220,7 @@ function drawTabWeek(){
   carEnsure();const msg=car.msg||(car.news[0]&&car.news[0].t)||'';uT(msg.slice(0,36),160,490,BLU,'center');
 }
 function drawTabHome(){
-  const H=car.home;cx.drawImage(roomCanvas(H),0,0);
+  const H=car.home;cx.drawImage(roomCanvas(H),0,0,320,300);
   drawFig(meLook(1),108,286,2.2);
   uPanel(164,250,150,42,'#1a2254','#ff7ab0');uIcon('heart',168,254,1);uT('FELICIDADE',192,255,WHITE);uBar(192,266,114,happy()/100,'#ff7ab0');uT('-'+Math.round(15*happy()/100)+'% CANSACO',192,278,MUT);
   Rh(0,300,320,202,'#070a1e');Rh(0,300,320,2,'#2b3470');
@@ -281,7 +281,7 @@ function drawTrophyWall(){hi(()=>{uiBegin();
 /* ---------- decorar ---------- */
 function decoSwatch(d,x,y){
   if(d.c===0){Rh(x,y,80,48,d.col[0]);for(let i=0;i<80;i+=12)Rh(x+i,y,6,48,d.col[1])}
-  else if(d.c===1){const H={...car.home,floor:d.k};cx.drawImage(roomCanvas(H),60,212,80,48,x,y,80,48)}
+  else if(d.c===1){const H={...car.home,floor:d.k};cx.drawImage(roomCanvas(H),120,424,160,96,x,y,80,48)}
   else if(d.c===2){Rh(x,y,80,48,'#3a3f55');uBevel(x+8,y+12,64,24,d.col,.15);Rh(x+4,y+22,8,20,shd(d.col,-.25));Rh(x+68,y+22,8,20,shd(d.col,-.25));uBevel(x+12,y+30,56,12,shd(d.col,.1),.15)}
   else{Rh(x,y,80,48,'#20264a');const k=d.k;
     if(k==='poster'){Rh(x+12,y+6,56,36,'#f4f4f4');Rh(x+15,y+9,50,30,'#1b2a6a');uT('BPT',x+40,y+20,ACC,'center')}
@@ -298,7 +298,7 @@ function decoAct(d){const H=car.home;
 function drawDeco(){hi(()=>{uiBegin();uiBg();homeEnsure();const H=car.home;subHeader('paint','DECORAR',money$(car.money));
   const items=DECO.filter(d=>d.c===decoCat),fid=uiFocus&&uiFocus.startsWith('d_')?uiFocus.slice(2):null,fd=items.find(d=>d.k===fid);
   const prev={...H,own:{...H.own}};if(fd){if(fd.c===0)prev.wall=fd.k;else if(fd.c===1)prev.floor=fd.k;else if(fd.c===2)prev.sofa=fd.k;else prev.own[fd.k]=1}
-  Rh(9,47,302,226,'#05071a');cx.drawImage(roomCanvas(prev),0,0,320,300,10,48,300,224);Rh(10,48,300,1,ACC);Rh(10,271,300,1,ACC);uT('PREVIA',18,54,ACC);
+  Rh(9,47,302,226,'#05071a');cx.drawImage(roomCanvas(prev),0,0,640,600,10,48,300,224);Rh(10,48,300,1,ACC);Rh(10,271,300,1,ACC);uT('PREVIA',18,54,ACC);
   DECO_CAT.forEach((c,i)=>{const x=8+i*77,on=i===decoCat,f=uiHit('dc'+i,x,280,72,22,()=>{decoCat=i;uiFocus=null});Rh(x,280,72,22,'#05071a');uBevel(x+1,281,70,20,on?ACC:'#2b3470',.16);uT(c,x+36,287,on?'#05071a':WHITE,'center');if(f)uFocus(x,280,72,22)});
   items.forEach((d,i)=>{const x=8+(i%3)*104,y=310+Math.floor(i/3)*104,own=!!H.own[d.k],use=d.c===3?own:(H.wall===d.k||H.floor===d.k||H.sofa===d.k),f=uiHit('d_'+d.k,x,y,98,98,()=>decoAct(d));
     uPanel(x,y,98,98,f?'#24306a':'#1a2254',f?ACC:'#3a4488');Rh(x+8,y+8,82,50,'#05071a');decoSwatch(d,x+9,y+9);uT(d.n.slice(0,11),x+49,y+64,WHITE,'center');

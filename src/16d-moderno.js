@@ -1,9 +1,9 @@
 /* ---------- interface moderna ----------
-   A partida continua em pixel; todo o resto (menus, carreira, pausa, resultado) usa letra nítida, cartões
+   A quadra e os atletas são em pixel; menus, carreira, pausa, placar e avisos usam a mesma letra, com cartões
    arredondados e toque direto. As telas antigas da carreira herdam o visual pelas funções uT/uPanel/uBtn;
    as telas de lista foram refeitas aqui, com o mesmo `cur` de antes (o direcional segue funcionando). */
 const mainCx=cx;let mOver=false;
-const modn=()=>cx===mainCx&&mode!=='boot'&&mode!=='intro'&&(mode!=='game'||mOver);
+const modn=()=>cx===mainCx;   /* cenários em cache (casa, garagem) mantêm as formas em pixel; a letra é a mesma em tudo */
 const MC={bg:'#0b1034',card:'#18215c',low:'#121a4a',on:'#2c3a8f',mut:'#a3abdf',ink:'#0b1034'};
 /* ---- texto: acentos e minúsculas a partir dos textos em caixa alta do jogo ---- */
 const ACW={};('abraçam acessório adversários aérea aéreo ambição amsterdã analógico andré anéis após aposentadoria aquário araucária até básica básico bandeja boné bônus botão botões cabeça calendário camaquã camboriú câmera campeão campeões canhão canhões cansaço capítulo capítulos carcaça cerâmica céu chapecó chapéu cirurgião clássicos coleção começa começar comece começou concessionária concluído concluídos confiança córdoba contraparede cádiz degradê diferença difíceis difícil disponíveis elétrico engraçado épico está estão estatísticas evolução faça fácil falcão família fôlego força forçado forçados física físico flórida gênova geração habilidade história histórica ibañez início incrível itajaí já joão josé júlia justiça lança lendário lenço lesão lição liftado luís luísa madrí málaga malmö máquina maré máximo média médio merecerão milão mônaco mário mão mãos música não nápoles nível notícias número números óculos opções ônus osório padrão página país parabéns paredões peças pé perdão pressão precisão prévia prêmio prêmios promoção próxima próximo química quaraí razão rápida rápido rápidos relâmpago relógio renovação salário são seda sequência sérgio só sofá também tão técnico tênis título títulos troféu troféus trovão turnê último vão víbora víboras vingança vitória vitórias você vocês voleadores vôlei espetacular exclusivo canhotos situação posição explosão atenção edição ação padrões proteção decisão visão mudança cabeçada balanço espaço preço avanço reação patrocínio mantém saída senão vença funções alguém ninguém porém além árbitro câmbio memória palácio até você área série séries líder líderes estádio público ótimo ótima péssimo último útil fã'.split(' ')).forEach(w=>{ACW[w.normalize('NFD').replace(/[\u0300-\u036f]/g,'')]=w});
@@ -13,10 +13,10 @@ const CAPW=new Set();
 ('ADRIAN ALICANTE ALVA ALVES AMARAL AMSTERDA ANA ANDRE ARAUCARIA AXEL BARCELONA BENTO BERGAMO BETO BIA BORDEUS BRAM BRASIL BRAZ BRISTOL BRITO BRUM BRUNO BRUXELAS CADIZ CAIO CAMAQUA CAMBORIU CANO CARAZINHO CARLA CASTRO CELI CHALLENGER CHAPECO CID CLARA COPENHAGUE CORA CORDOBA CORREA CRUZ CURITIBA OPEN SPORTS BAIRRO PASSO FUNDO DANI DARIO DAVI DIEGO DORA DORNELES DUARTE ELENA ENZO ERECHIM ESTEVES ESTOCOLMO EUROPA EVA FALCAO FARIAS FELIPE FLORES FLORIPA FONTANA GABI GANTE GENOVA GIL GODOY GOES GRANADA HAIA HOLANDA HORTA HUGO IAGO IAN IARA IBANEZ IGOR IRIS ITAJAI IVAN JOAO JOINVILLE JORGE JU JULIA KLEIN KURT LAGO LARA LAURA LEAL LEME LEMOS LEO LEON LI LIA LILLE LINS LIVRAMENTO LOBATO LOBO LONDRES LU LUCA LUCAS LUIS LUISA MACEDO MADRI MAIA MALAGA MALMO MARBELLA MARCOS MARIA MARTA MASTER MATEO MATEUS MEIRA MELO MIGUEL MILAO MONACO MOTA MOURA MUNIQUE NAPOLES NERI NICE NICO NILO NINA NOEL NORA NOVAIS OSORIO OTTO PABLO PAIVA PARIS PAULA PAULO PAZ PEDRO PELOTAS PENA PORTO PRADO QUARAI QUIROGA RAFA RAFAEL RAMOS RAUL REIS RIBAS RIO RIOS RITA ROCHA ROMA ROSA ROTTERDAM RUI SALAZAR SALZBURGO SANTA SAUL SENA SERGIO SEVILHA SIQUEIRA SOFIA TATI TEIXEIRA TIAGO TOLEDO TOM TORRES TOULOUSE TURIM UPPSALA URIBE UTRECHT VALENCIA VARELA VAZ VEGA VENEZA VERONA VIANA VICTOR VILA VITOR WEBER XAVIER ZANETTI ZOE AURORA BRUMA MATCH POINT DIAS'.split(' ')).forEach(w=>CAPW.add(w));
 const NOCAP=new Set(['VILA','PENA','PAZ','FLORES','ROSA','RAMOS','LAGO','CANO','LOBO','LEME','DIAS','LUZ','REIS','CRUZ','NICE','PORTO','MARCOS','PASSO','FUNDO','BAIRRO']);  /* também são palavras comuns: só em nomes compostos */
 const NAMES=new Set();PAIRS.forEach(q=>{q.p.forEach(p=>NAMES.add(p[0]));NAMES.add(q.n)});if(typeof PLAYERS!=='undefined')try{PLAYERS.forEach(p=>NAMES.add(p.n))}catch(_){}
-const CONT='\u200b',tcM=new Map();
+const CONT='\u200b',LIT='\u200c',tcM=new Map();
 const FIXT=[[/\bJA E SEU\b/g,'já é seu'],[/\bA ESCOLHA E PARA\b/g,'A escolha é para'],[/\bVOCE ESTA\b/g,'você está'],[/^SAO /,'São '],[/\bPASSO FUNDO\b/g,'Passo Fundo'],[/\bBAIRRO SPORTS\b/g,'Bairro Sports'],[/\bPORTO ALEGRE\b/g,'Porto Alegre'],[/\bSANTA MARIA\b/g,'Santa Maria']];
 function tcase(s){
-  s=String(s);let r=tcM.get(s);if(r!==undefined)return r;
+  s=String(s);if(s[0]===LIT)return s.slice(1);let r=tcM.get(s);if(r!==undefined)return r;
   const cont=s[0]===CONT;let t=cont?s.slice(1):s;
   if(/[a-zà-ú]{2}/.test(t))r=t;
   else{
@@ -24,8 +24,8 @@ function tcase(s){
     const nm=/^[A-Z .\/]+$/.test(t)&&(NAMES.has(t)||t.includes('/')||/^[A-Z]\.[A-Z]+$/.test(t)||/^[A-Z][A-Z]+ [A-Z][A-Z]+$/.test(t)&&CAPW.has(t.split(' ')[0])&&!UPW.has(t.split(' ')[0]));
     for(const[a,c]of FIXT)t=t.replace(a,c);
     t=t.replace(/([A-Z]{3,})\/([A-Z]{3,})/g,(m,a,c)=>[a,c].map(w=>{const l=ACW[w.toLowerCase()]||w.toLowerCase();return l[0].toUpperCase()+l.slice(1)}).join('/'));
-    t=t.replace(/(\d)([oa])\b/g,(m,d,o)=>d+(o==='o'?'º':'ª')).replace(/(^|[^A-Za-z0-9À-ú])([A-Z][A-Z]*)(?![a-zà-ú])/g,(m,p,w)=>{
-      if(UPW.has(w)||w.length===1&&(!'AEO'.includes(w)||p==='+ '||/\+ ?$/.test(p)))return p+w;const lo=ACW[w.toLowerCase()]||w.toLowerCase();
+    t=t.replace(/(\d)([oa])\b/g,(m,d,o)=>d+(o==='o'?'º':'ª')).replace(/(^|[^A-Za-z0-9À-ú])([A-Z][A-Z]*)(?![a-zà-ú])/g,(m,p,w,at,all)=>{
+      if(UPW.has(w)||w.length===1&&(!'AEO'.includes(w)||w==='A'&&(/(\+ ?|(SEGURE|APERTE|SOLTE|SEGURA) )$/i.test(all.slice(0,at)+p)&&!/^ [A-Z]{2}/.test(all.slice(at+m.length)))||w==='A'&&/\+ ?$/.test(all.slice(0,at)+p)))return p+w;const lo=ACW[w.toLowerCase()]||w.toLowerCase();
       return p+(own.has(w)||nm&&w.length>0||CAPW.has(w)&&!NOCAP.has(w)?lo[0].toUpperCase()+lo.slice(1):lo)});
     if(!cont)if(!/^x\d/.test(t))t=t.replace(/^([^A-Za-zÀ-ú0-9$#]*)([a-zà-ú])/,(m,a,c)=>a+c.toUpperCase());
     t=t.replace(/([.!?] +|  +|: "|^")([a-zà-ú])/g,(m,a,c)=>a+c.toUpperCase());r=t}
@@ -35,9 +35,9 @@ const cmap=c=>c===MUT?MC.mut:c==='#55507a'||c==='#5a6294'||c==='#4a5284'?'#7079b
 /* y é o centro da linha */
 function mT(s,x,y,sz,col,al,it,maxW){cx.font=it?FM8(sz):FM6(sz);cx.textAlign=al||'left';cx.textBaseline='alphabetic';cx.fillStyle=cmap(col);s=tcase(s);
   if(maxW){const w=cx.measureText(s).width;if(w>maxW){cx.save();cx.translate(x,y+sz*.35);cx.scale(maxW/w,1);cx.fillText(s,0,0);cx.restore();return}}cx.fillText(s,x,y+sz*.35)}
-const _uTp=uT;uT=function(s,x,y,c,al,sz){if(!modn())return _uTp(s,x,y,c,al,sz);sz=sz||8;const big=sz>=12;mT(s,x,y+sz*.5,big?(sz>=16?23:19):13.5,c,al,big,al==='center'?2*Math.min(x,320-x)-8:al==='right'?x-6:314-x)};
-const _txtp=txt;txt=function(s,x,y,c,align='left',font=F8){if(!modn())return _txtp(s,x,y,c,align,font);const big=font===F16;mT(s,x,y+(big?8:4),big?15:8.5,c,align,big)};
-const _wrapP=wrap;wrap=function(s,n){return _wrapP(s,modn()?Math.round(n*1.3):n).map((l,i)=>i&&modn()?CONT+l:l)};
+/* texto com contorno, para cima da quadra */
+function oT(s,x,y,sz,col,al='center',lw){s=tcase(s);cx.save();if(cx===mainCx)cx.setTransform(DPX,0,0,DPX,0,0);cx.font=FM8(sz);cx.textAlign=al;cx.textBaseline='alphabetic';cx.lineJoin='round';cx.strokeStyle=MC.bg;cx.lineWidth=lw||Math.max(3.5,sz*.2);cx.strokeText(s,x,y+sz*.35);cx.fillStyle=cmap(col);cx.fillText(s,x,y+sz*.35);cx.restore()}
+const _wrapP=wrap;wrap=function(s,n){return _wrapP(s,Math.round(n*1.3)).map((l,i)=>i?CONT+l:l)};
 /* quebra por largura real */
 function mWrap(s,w,sz){cx.font=FM6(sz);const out=[];let l='';for(const q of tcase(s).split(' ')){const t=(l+' '+q).trim();if(l&&cx.measureText(t).width>w){out.push(l);l=q}else l=t}if(l)out.push(l);return out}
 /* ---- formas ---- */
@@ -62,7 +62,6 @@ const _uV=uVignette;uVignette=function(){if(!modn())_uV()};
 const _uBg=uiBg;uiBg=function(){if(!modn())return _uBg();Rh(0,0,320,576,MC.bg)};
 const _bdg=badge;badge=function(x,y,n){if(!modn())return _bdg(x,y,n);cx.beginPath();cx.arc(x+9,y+8,8.5,0,7);cx.fillStyle=RED;cx.fill();mT(String(n),x+9,y+8,13,WHITE,'center')};
 const _dim=dim;dim=function(a){if(!modn())return _dim(a);cx.fillStyle=`rgba(11,16,52,${a>=.78?1:a})`;cx.fillRect(0,0,CW,CH)};
-catBadge=function(code,x,y){const c=CATS[code];if(!modn()){cx.font=F8;const w=cx.measureText(c.s).width+6;R(x-w/2,y-2,w,11,'#05071a');R(x-w/2,y-2,w,1,c.col);txt(c.s,x,y,c.col,'center');return}hi(()=>mTag(c.s,x*2,y*2+8,c.col))};
 function mTag(s,x,y,col,al='center'){s=tcase(s);cx.font=FM6(13);const w=cx.measureText(s).width+16,X=al==='center'?x-w/2:al==='right'?x-w:x;rr(X,y-10,w,20,10);cx.fillStyle=col;cx.fill();mT(s,X+w/2,y,13,MC.ink,'center');return w}
 /* cabeçalho com voltar tocável */
 function mBack(){tcTap.b=1}
@@ -102,7 +101,7 @@ title(){
   S_(0,12,226,296,88,'CARREIRA',n?(n>1?n+' carreiras salvas':'1 carreira salva'):'Crie seu atleta e suba no ranking','trophy');
   S_(1,12,324,144,62,'DESAFIOS','Hoje: '+tcase(todays().t).toLowerCase(),'heart');S_(2,164,324,144,62,'ESCOLA','Aprenda os golpes','evo');
   S_(3,12,394,144,62,'AMISTOSO','Partida rápida','shirt');S_(4,164,394,144,62,'2 JOGADORES','No teclado','pair');S_(5,12,464,296,54,'OPCOES','Quadra, câmera, som e controles','gear');
-  mFoot('Escolher')},
+  if(canInstall()){const on=cur===6;uiHit('m6',12,524,296,38,()=>{cur=6;press('a')});mCard(12,524,296,38,on?ACC:MC.low,on?null:GRN,12);mT('Adicionar à Tela de Início',28,536,16,on?MC.ink:GRN,'left');mT('Abre em tela cheia e funciona sem internet',28,552,12.5,on?'#4a3c08':MC.mut,'left');mChev(294,543,1,on?MC.ink:GRN)}else mFoot('Escolher')},
 cmenu(){
   mHead('CARREIRA');const n=save.slots.filter(Boolean).length;
   mCard(12,60,296,190,MC.low);uTrophy(128,82,4,ACC);para('Crie seu atleta, escolha torneios e suba do circuito brasileiro até a gira europeia.',160,184,250,17,WHITE);
@@ -221,9 +220,9 @@ cretire(){
   gradM(0,0,320,250,'#5a3f08',MC.bg);const T_=car.trophies||[],mj=T_.filter(t=>t.c==='MA').length;mT('Fim de carreira',160,32,19,ACC,'center');uTrophy(120,52,5,ACC,!T_.length);mT(myName(),160,170,44,WHITE,'center',true);if(mj)mTag(mj+(mj>1?' Majors':' Major'),160,204,CATS.MA.col);
   mCard(12,224,296,190);[['Temporadas',car.season],['Idade',car.age],['Títulos',T_.length],['Melhor ranking',car.best<999?'#'+car.best:'-'],['Dinheiro',money$(car.money)]].forEach(([l,v],i)=>{mT(l,28,248+i*35,18,MC.mut);mT(String(v),292,248+i*35,21,WHITE,'right',true)});mGo('COMPARTILHAR',428,{h:40,b:'b',i:-1});mGo('VOLTAR AO MENU',478);mFoot('Menu','Compartilhar')},
 result(){
-  const win=twoP?true:resultW===0;const g=cx.createLinearGradient(0,60,0,230);g.addColorStop(0,'rgba(11,16,52,.55)');g.addColorStop(1,'rgba(11,16,52,.97)');cx.fillStyle=g;cx.fillRect(0,0,320,576);uiNext=[];
+  const win=twoP?true:resultW===0;const g=cx.createLinearGradient(0,56,0,250);g.addColorStop(0,MC.bg);g.addColorStop(.3,'rgba(11,16,52,.6)');g.addColorStop(1,'rgba(11,16,52,.97)');cx.fillStyle=g;cx.fillRect(0,0,320,576);uiNext=[];
   mT(twoP?'Fim de jogo':win?'Vitória!':'Derrota',160,112,58,win?ACC:RED,'center',true);if(kind==='car'&&oppPair)mT('contra '+tcase(oppPair.n),160,150,17,MC.mut,'center');mT(bo3?sets[0]+' a '+sets[1]:games[0]+' a '+games[1],160,186,44,WHITE,'center',true);if(bo3)mT('sets',160,216,15,MC.mut,'center');
-  const L_=resLines.filter(Boolean),big=L_[0]||'';mT(L_.slice(0,2).map(tcase).join(L_.length>1&&/ (DO|DA)$/.test(L_[0])?' ':': ').replace(/: ([A-ZÀ-Ú])/,(m,c)=>': '+c.toLowerCase()),160,238,19,WHITE,'center',false,296);if(L_[2])mT(L_[2],160,264,18,GRN,'center');
+  const L_=resLines.filter(Boolean),big=L_[0]||'';mT(L_.slice(0,2).map(tcase).join(L_.length>1&&/ (DO|DA)$/.test(L_[0])?' ':': ').replace(/: ([A-ZÀ-Ú])/,(m,c)=>': '+c.toLowerCase()),160,238,19,WHITE,'center',false,296);if(L_[2])mT(L_[2].replace(/(VEL|FOR|PRE|CIMA)\+/g,(m,k)=>({VEL:'Velocidade',FOR:'Força',PRE:'Precisão',CIMA:'Por cima'})[k]+' +').replace(/(\d) (?=[A-Z])/g,'$1, '),160,264,18,GRN,'center');
   const S=matchSummary();if(S){mCard(12,284,296,S.length*30+14);S.forEach(([l,v],i)=>{mT(l,26,306+i*30,16.5,MC.mut);mT(v,294,306+i*30,17,i===0?GRN:i===4?ACC:WHITE,'right')})}mGo('CONTINUAR',476);mFoot('Continuar')},
 setup(){
   Rh(0,0,320,576,'rgba(11,16,52,.45)');mCard(12,150,296,252,'rgba(18,26,74,.97)',null,18);mT('Como prefere jogar?',160,182,28,WHITE,'center',true);mRow(0,24,210,272,60,'CAMERA',save.opts.cam?'Atrás da quadra':'Aérea',{adj:1});mT('Dá para mudar depois em Opções.',160,294,15.5,MC.mut,'center');mGo('COMECAR',322,{i:1,x:24,w:272});mFoot('Mudar')},
@@ -236,7 +235,7 @@ function drawPauseM(){
 const _innerM=renderInner;
 renderInner=function(){
   if(mode==='game'&&paused){paused=false;const cf=camFr;camFr=frame;try{_innerM()}finally{paused=true;camFr=cf}mOver=true;try{hi(()=>{uiBegin();drawPauseM();uiEnd()})}finally{mOver=false}return}
-  const f=MD[mode];if(!f||mode==='cint'&&!intv||mode==='result'&&sharing)return _innerM();
+  const f=MD[mode];if(!f||mode==='cint'&&!intv||false)return _innerM();
   if(mode==='title'||mode==='setup'){camBegin();drawArena();drawWorld()}else if(mode==='result'){drawArena();drawWorld()}else R(0,0,CW,CH,MC.bg);
   hi(()=>{uiBegin();f();uiEnd()})};
 const _updM=update;
@@ -262,3 +261,34 @@ drawTabWeek=function(){
 /* barra de abas da carreira */
 drawTabBar=function(){
   const y=506;Rh(0,y,320,70,'#0f1748');TABS.forEach(([ic,lab],i)=>{const x=i*80,on=i===carTab,f=uiHit('tab'+i,x,y,80,70,()=>{carTab=i;uiFocus=null});if(on){rr(x+14,y+7,52,34,17);cx.fillStyle=ACC;cx.fill()}cx.globalAlpha=on?1:.6;uIcon(ic,x+27,y+11,1.5);cx.globalAlpha=1;mT(lab,x+40,y+53,14,on?WHITE:MC.mut,'center');if(f)uFocus(x+3,y+3,74,62)})};
+
+/* ---------- partida: placar, avisos e placas com a mesma letra ---------- */
+function adTexts(){hi(()=>{cx.textAlign='center';cx.textBaseline='alphabetic';for(const c of[getBg(),getCourt()])for(const[s,x,y,h,col,w]of c._ads||[]){cx.font=FM8(h);cx.fillStyle=col;cx.fillText(s,x,y+h*.35,w)}})}
+const PMN={AUTO:'Auto',REDE:'Rede',FUNDO:'Fundo'};
+drawHUDHD=function(){
+  if(kind==='train'){drawTrainHUD();return}
+  hi(()=>{
+    Rh(0,0,320,64,MC.bg);
+    const lab=ptsLabels(),tag=kind==='car'&&car&&car.tour?car.tour:null,X=8,W_=228;
+    [0,1].forEach(t=>{const y=5+t*28,srv=serveTeam===t;mCard(X,y,W_,25,srv?MC.on:MC.card,null,7);rr(X+6,y+5,4,15,2);cx.fillStyle=teamCol(P[t*2]);cx.fill();
+      mT(teamName(t),X+17,y+13,16.5,WHITE,'left',false,bo3?96:118);const xg=X+W_-62;
+      if(srv){cx.beginPath();cx.arc(xg-(bo3?34:12),y+12.5,4,0,7);cx.fillStyle='#dfff3a';cx.fill()}
+      if(bo3)mT(String(sets[t]),xg-12,y+13,16,MC.mut,'center');mT(String(games[t]),xg+11,y+13,18,WHITE,'center');
+      rr(X+W_-36,y,36,25,7);cx.fillStyle=ACC;cx.fill();mT(lab[t],X+W_-18,y+13,20,MC.ink,'center',true)});
+    const px_=X+W_+6,pw=312-px_;mCard(px_,5,pw,53,MC.low,null,7);const cxp=px_+pw/2,on=P[1].lblT>0;
+    if(tag){mT(CATS[tag.code].s,cxp,16,13,CATS[tag.code].col,'center',false,pw-8);mT(({2:'Final',4:'Semifinal',8:'Quartas',16:'Oitavas',32:'1ª rodada'})[tag.cur.length]||'',cxp,31,14,WHITE,'center',false,pw-8);mT('Dupla: '+(PMN[partnerMode[0]]||partnerMode[0]),cxp,47,12.5,on?ACC:MC.mut,'center',false,pw-8)}
+    else if(kind==='2p'){mT('J1 '+(PMN[partnerMode[0]]||''),cxp,20,14,on?ACC:MC.mut,'center');mT('J2 '+(PMN[partnerMode[1]]||''),cxp,43,14,P[2].lblT>0?ACC:MC.mut,'center')}
+    else{mT('Parceiro',cxp,21,13,MC.mut,'center');mT(PMN[partnerMode[0]]||partnerMode[0],cxp,41,18,on?ACC:WHITE,'center')}
+    if(pressure&&(st==='serve'||st==='play')&&(frame>>4)%2)mTag(pressure,160,78,'#ff7a6a');
+  })};
+banner=function(a,c,ac=ACC){hi(()=>{cx.font=FM8(38);const w=Math.min(300,Math.max(190,cx.measureText(tcase(a)).width+44));cx.font=FM6(18);const w2=Math.min(300,Math.max(w,c?cx.measureText(tcase(c)).width+36:0)),h=c?84:56;mCard(160-w2/2,250,w2,h,'rgba(11,16,52,.93)',null,16);mT(a,160,280,38,ac,'center',true,w2-24);if(c)mT(String(c).replace(/(\d+|AD) ?- ?(\d+|AD)/,'$1 a $2'),160,314,18,WHITE,'center',false,w2-20)})};
+drawTip=function(){if(!tipNow)return;const L_=TIPS_CTX[tipNow.k];hi(()=>{mCard(20,72,280,58,'rgba(11,16,52,.93)',null,13);mT(L_[0],160,90,18,WHITE,'center',false,262);mT(L_[1],160,113,18,ACC,'center',false,262)})};
+function drawReplayBar(){hi(()=>{Rh(0,560,320,16,MC.bg);mCard(8,72,92,28,'rgba(11,16,52,.93)',null,9);if(Math.floor(frame/20)%2){cx.beginPath();cx.arc(23,86,5,0,7);cx.fillStyle=RED;cx.fill()}mT('REPLAY',36,86,17,WHITE);mCard(228,72,84,28,'rgba(11,16,52,.93)',null,9);cx.beginPath();cx.arc(244,86,8,0,7);cx.fillStyle=ACC;cx.fill();mT(LIT+'A',244,86,12,MC.ink,'center',true);mT('Pular',258,86,15,WHITE)})}
+drawTrainHUD=function(){hi(()=>{
+  Rh(0,0,320,64,MC.bg);let a,b_,c,cc=GRN;if(careerDrill){a='Treino: '+tcase(DRILLS[careerDrill.i].n);b_='Bola '+Math.min(careerDrill.balls+1,8)+' de 8';c=careerDrill.hits+(careerDrill.hits===1?' acerto':' acertos')}
+  else if(trainCur){a=tcase(trainCur.t);b_='Escola de padel';c=train.hits+' de '+trainCur.n}else{a='Treino: '+tcase(FREE_N[train.ft]);b_=train.miss+(train.miss===1?' erro':' erros');c=train.hits+(train.hits===1?' acerto':' acertos')}
+  mT(a,14,22,24,ACC,'left',true,200);mT(b_,14,47,16,MC.mut);mT(c,306,32,24,cc,'right',true);
+  if(trainCur&&train.intro>0&&!paused){train.intro--;const L_=mWrap(trainCur.l.join(' '),260,18);mCard(16,72,288,L_.length*23+18,'rgba(11,16,52,.94)',null,13);mLines(L_,160,92,18,WHITE,'center',23)}})};
+drawChangeEnds=function(){hi(()=>{
+  const ht=habTip(),h=ht?170:142;mCard(20,196,280,h,'rgba(11,16,52,.95)',null,18);mT('TROCA DE LADO',160,226,30,ACC,'center',true);
+  [0,1].forEach(t=>{const y=250+t*40;mCard(34,y,252,34,MC.card,null,8);rr(42,y+8,4,18,2);cx.fillStyle=teamCol(P[t*2]);cx.fill();mT(teamName(t),56,y+17,18,WHITE,'left',false,150);if(bo3)mT(String(sets[t]),236,y+17,18,MC.mut,'center');mT(String(games[t]),268,y+17,24,WHITE,'center',true)});if(ht)mT(ht,160,346,15.5,BLU,'center',false,260)})};

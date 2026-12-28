@@ -1,16 +1,15 @@
 /* ---------- cartão para compartilhar ----------
-   Desenha um cartão pixelado (160x200, ampliado 3x) e mostra numa camada sobre o jogo:
+   Desenha um cartão de 160x200 pontos, desenhado em 3x, e mostra numa camada sobre o jogo:
    toque longo na imagem salva; o botão usa o compartilhamento do sistema quando disponível. */
 let sharing=false;
 function shareCard(kind){
-  const c=document.createElement('canvas');c.width=160;c.height=200;
-  const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const c=document.createElement('canvas');c.width=480;c.height=600;
+  const g=c.getContext('2d');g.scale(3,3);g.imageSmoothingEnabled=false;
   const keep=cx;cx=g;
   try{
     R(0,0,160,200,NAVY);for(let y=0;y<200;y+=4)for(let x=2;x<160;x+=6)R(x+((y>>2)%2)*3,y,1,1,'#141b44');
     R(4,4,152,192,'#1b2350');R(4,4,152,1,ACC);R(4,195,152,1,ACC);
-    cx.font=F16;cx.textAlign='center';cx.textBaseline='top';cx.fillStyle='#ef3e36';cx.fillText('PADEL',82,12);cx.fillStyle=WHITE;cx.fillText('PADEL',80,10);
-    txt('ADVANCE',80,30,ACC,'center');
+    mT(LIT+'PADEL ADVANCE',80,22,22,WHITE,'center',true);
     const tr=car&&car.trophies||[];
     if(kind==='title'&&car&&car.tour){
       const t=car.tour;cx.drawImage(meSprite(1),10,30);cx.drawImage(duoSprite(1),102,30);drawTrophyC(80,46,2,CATS[t.code].col);

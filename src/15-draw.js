@@ -96,7 +96,8 @@ function drawCrowd(){
   }
 }
 const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
-function txt(s,x,y,c,align='left',font=F8){cx.font=font;cx.textAlign=align;cx.textBaseline='top';cx.fillStyle='#05071a';cx.fillText(s,x+1,y+1);cx.fillStyle=c;cx.fillText(s,x,y)}
+/* texto em pontos lógicos; em quadra ganha contorno para ler sobre qualquer piso */
+function txt(s,x,y,c,align='left',font=F8){const big=font===F16;if(cx===mainCx&&mode==='game'&&!mOver)return oT(s,x*2,y*2+(big?16:8),big?34:19,c,align);mT(s,x,y+(big?8:4),big?15:8.5,c,align,big)}
 function pline(x0,y0,x1,y1,c){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
   const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;cx.fillStyle=c;
   for(let i=0;i<30;i++){cx.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
@@ -199,8 +200,8 @@ function drawPlayer(p){
     else{const bb=Math.floor(frame/10)%2;R(X-1,B-19+bb,3,1,mc);R(X,B-18+bb,1,1,mc)}
     if(p.stam<.95){R(X-5,Y+2,10,1,'#05071a');R(X-5,Y+2,Math.round(10*p.stam),1,p.stam<.35?RED:p.stam<.65?ACC:GRN)}
   }
-  if(!demo&&st==='serve'&&timer<110&&games[0]+games[1]===0&&pts[0]+pts[1]===0&&p.first){cx.font=F8;const fw=Math.ceil(cx.measureText(p.first).width/2)+2;txt(p.first,clamp(X,fw,CW-fw),Y+3,p.team===0?WHITE:MUT,'center')}
-  if(p.lblT>0&&!demo&&!(st==='serve'&&server===p&&isHuman(p)&&!p.lbl)){cx.font=F8;const hw=Math.ceil(cx.measureText(p.lbl).width/2)+2,lx=clamp(X,hw,CW-hw);txt(p.lbl,lx,B-31,p.team===0?ACC:WHITE,'center')}
+  if(!demo&&st==='serve'&&timer<110&&games[0]+games[1]===0&&pts[0]+pts[1]===0&&p.first){cx.font=FM8(9.5);const fw=Math.ceil(cx.measureText(tcase(p.first)).width/2)+2;txt(p.first,clamp(X,fw,CW-fw),Y+3,p.team===0?WHITE:MUT,'center')}
+  if(p.lblT>0&&!demo&&!(st==='serve'&&server===p&&isHuman(p)&&!p.lbl)){cx.font=FM8(9.5);const hw=Math.ceil(cx.measureText(tcase(p.lbl)).width/2)+2,lx=clamp(X,hw,CW-hw);txt(p.lbl,lx,Math.max(B-31,36),p.team===0?ACC:WHITE,'center')}
 }
 function drawNet(){
   drawNetHD();return;
@@ -248,11 +249,6 @@ function drawHUD(){
   row(7,0);row(19,1);
   txt('P:'+partnerMode[0][0],CW-4,7,P[1].lblT>0?ACC:MUT,'right');
   if(kind==='2p')txt('P:'+partnerMode[1][0],CW-4,19,P[2].lblT>0?ACC:MUT,'right');
-}
-function banner(a,c,ac=ACC){
-  const y=130;cx.fillStyle='rgba(13,19,51,.92)';cx.fillRect(10,y,140,36);
-  R(10,y,140,1,ac);R(10,y+35,140,1,ac);
-  txt(a,80,y+8,ac,'center');if(c)txt(c,80,y+21,WHITE,'center');
 }
 function dim(a=.72){cx.fillStyle=`rgba(8,10,30,${a})`;cx.fillRect(0,0,CW,CH)}
 function menuList(items,y0,gap,sel){items.forEach((s,i)=>{const on=i===sel;txt(s,80,y0+i*gap,on?ACC:WHITE,'center');if(on&&Math.floor(frame/16)%2){txt('>',16,y0+i*gap,ACC);txt('<',144,y0+i*gap,ACC)}})}
@@ -416,17 +412,12 @@ function renderInner(){
     return;
   }
   if(st==='replay'){
-    R(0,32,CW,14,'#000');R(0,CH-8,CW,8,'#000');
-    if(Math.floor(frame/20)%2)R(6,36,4,4,RED);txt('REPLAY',14,35,WHITE);
-    txt('A PULA',CW-6,35,MUT,'right');
+    drawReplayBar();
   }
   if(paused){
-    const y=98;cx.fillStyle='rgba(13,19,51,.95)';cx.fillRect(14,y,132,118);R(14,y,132,1,ACC);R(14,y+117,132,1,ACC);
-    txt('PAUSA',80,y+8,ACC,'center');
-    ['CONTINUAR','CAM: '+CAMS[save.opts.cam].n,'SOM: '+(save.opts.sound?'SIM':'NAO'),'TELA: '+(save.opts.full?'CHEIA':'GBA'),'SAIR'].forEach((s,i)=>txt((i===pauseCur?'> ':'  ')+s,20,y+28+i*16,i===pauseCur?ACC:WHITE));
   }else if(st==='point'&&msg==='TROCA DE LADO')drawChangeEnds();
   else if(st==='point')banner(msg,sub,msg==='WINNER!'||msg.startsWith('POR')||msg==='NA FITA!'||msg.startsWith('GAME')?ACC:msg==='PONTO DELES'?RED:ACC);
   else if(st==='serve'&&timer<50&&pts[0]+pts[1]===0&&!faults)banner(bo3&&games[0]+games[1]===0&&sets[0]+sets[1]===0?'GRANDE FINAL':'SAQUE '+teamName(serveTeam),bo3&&games[0]+games[1]===0&&sets[0]+sets[1]===0?'MELHOR DE 3':'GAMES '+games[0]+'-'+games[1]);
-  if(exclaim&&st==='point'&&!paused&&msg!=='TROCA DE LADO'){const a=exclaim;cx.font=F16;txt(a.s,80,104,a.t%8<4?ACC:WHITE,'center',F16)}
+  if(exclaim&&st==='point'&&!paused&&msg!=='TROCA DE LADO'){const a=exclaim;hi(()=>oT(a.s,160,232,46,a.t%8<4?ACC:WHITE,'center'))}
   if(mode==='game'&&!paused)drawTip();
 }
