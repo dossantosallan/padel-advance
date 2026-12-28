@@ -1085,7 +1085,7 @@ function humanStep(h){
   if(armed){const r0=h.run0||(h.run0={}),mine=h.eta||!h.charging;
     /* enquanto a bola não vem para o seu alcance, a seta ainda corre; depois disso, seta nova é mira */
     for(const k of DIRS)if(!C[k])r0[k]=false;else if(!mine)r0[k]=true;
-    if(h.charging){const as=pressure?1/8:1/11,r0=h.run0||{};if(C.left&&!r0.left)h.aim=Math.max(-2,(h.aim||0)-as);if(C.right&&!r0.right)h.aim=Math.min(2,(h.aim||0)+as)}}
+    if(mine)stepAim(h,C)}
   if(isServer){if(h.charging){h.charge=Math.min(1,h.charge+chRate(h));if(!C[h.ctype])startToss(h,.25+.75*h.charge,h.ctype)}}
   else stepStroke(h,C);
   if(!h.charging&&h.swing>SW*.3&&h.relPow&&canHit(h)&&reachInfo(h,1)===1){const pw=h.relPow;h.relPow=0;humanHit(h,pw)}
@@ -1093,7 +1093,9 @@ function humanStep(h){
   let mx=C.right-C.left,my=C.down-C.up;
   if(isServer){my=0;if(h.charging)mx=0}
   /* golpe armado: a corrida que já vinha continua mais lenta; seta nova só mira */
-  if(armed){const r=h.run0||{};mx=(r.right?1:0)-(r.left?1:0);my=(r.down?1:0)-(r.up?1:0)}
+  if(armed){const r=h.run0||{};mx=(r.right?1:0)-(r.left?1:0);my=(r.down?1:0)-(r.up?1:0);
+    /* chegou ao lado da bola: para de correr e a seta fica só com a mira */
+    const e=h.eta;if(e&&(mx>0&&e.dx<6||mx<0&&e.dx>-6))mx=0}
   const n=Math.hypot(mx,my),sp=humanSpeed(h)*(armed?(h.eta||!h.charging?.72:.86):h.charging?.62:h.swing>0?.6:1);
   accel(h,n?mx/n*sp:0,n?my/n*sp:0,n?.22:.3);
   h.x+=h.vx;h.y+=h.vy;h.moving=Math.hypot(h.vx,h.vy)>.12;
@@ -1274,16 +1276,16 @@ let shotN=0;
 function idealEta(h){
   if(!canHit(h))return null;
   const s={x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,w:b.w,sv:b.sv,spin:b.spin,kickV:b.kickV,out:b.out,corner:b.corner||0},zm=zmOf(h),rc=rcOf(h);
-  let bn=b.bounces,t0=-1,best=-1,bc=1e9,end=-1;const rm=rmOf(h),tm=h.team===0?1:-1;
+  let bn=b.bounces,t0=-1,best=-1,bc=1e9,end=-1,bdx=0;const rm=rmOf(h),tm=h.team===0?1:-1;
   for(let t=0;t<46;t++){
     if(t>0){let stop=false;physics(s,e=>{if(e==='floor'){if(sideOf(s.y)!==h.team&&bn===0)stop=true;bn++}if(e==='out')stop=true});if(stop||bn>1)break}
     if(sideOf(s.y)!==h.team||(b.mustBounce&&bn===0))continue;
     const lat=(s.x-h.x)*rm,dep=(s.y-h.y)*tm,ok=s.z<=zm&&Math.hypot(lat/(lat>=0?14:11),dep/12)<=rc;
     if(!ok){if(t0>=0)break;continue}
     if(t0<0)t0=t;end=t;
-    const c=Math.abs(dep+1)+Math.max(0,Math.abs(lat)-7)*.7;if(c<bc){bc=c;best=t}
+    const c=Math.abs(dep+1)+Math.max(0,Math.abs(lat)-7)*.7;if(c<bc){bc=c;best=t;bdx=s.x-h.x}
   }
-  return t0<0?null:{t0,t:best,end};
+  return t0<0?null:{t0,t:best,end,dx:bdx};
 }
 /* erro de tempo (quadros) → qualidade 0 a 1; precisão alarga a janela */
 const timeWin=h=>RING_W[ringOpt()]+(h===P[0]&&perk('relogio')?2.4:0);
@@ -1329,11 +1331,22 @@ function drawTimingHD(){
   hi(()=>{cx.lineWidth=4;cx.strokeStyle='rgba(5,7,26,.6)';cx.beginPath();cx.arc(x,y,r+2,0,7);cx.stroke();cx.lineWidth=2;cx.strokeStyle=good?GRN:e>4?'#ffffff':RED;cx.beginPath();cx.arc(x,y,r+2,0,7);cx.stroke()});
 }
 /* ---- controle do jogador ---- */
+/* mira: com a bola vindo para você, seta para o lado = bola para aquele lado, tenha sido apertada antes ou agora.
+   Toque curto = meio do lado; segurar = canto. Seta oposta troca de lado na hora. */
+function stepAim(h,C){
+  const d=(C.right?1:0)-(C.left?1:0),r0=h.run0||{};
+  /* depois de soltar o botão, só completa uma mira que não existia: voltar para a posição não desvia a bola */
+  const held=h.charging&&C[h.ctype];
+  if(!held&&(Math.abs(h.aim||0)>.3&&!h.aimLate||!d))return;
+  if(!held)h.aimLate=true;
+  if(d){const a=h.aim||0;h.aim=a*d<.8?d*.8:clamp(a+d/8,-2,2);h.aimRun=d>0?!!r0.right:!!r0.left}
+  else if(h.aimRun){h.aim*=.75;if(Math.abs(h.aim)<.15){h.aim=0;h.aimRun=false}} /* era só corrida: volta ao centro */
+}
 const DIRS=['left','right','up','down'];
 function trackDirs(h,C){const d=h.dirT||(h.dirT={left:0,right:0,up:0,down:0});for(const k of DIRS)d[k]=C[k]?d[k]+1:0}
 const chRate=h=>(h===P[0]&&perk('curto')?1.35:1)/(44-2*attrOf(h).for);
 function armShot(h,C,isA,isServer){
-  h.charging=true;h.charge=0;h.ctype=isA?'a':'b';h.lastD=1e9;h.hand=handFor(h);h.aim=0;h.lateC=0;h.eta=null;h.rel=0;h.relWait=0;
+  h.charging=true;h.charge=0;h.ctype=isA?'a':'b';h.lastD=1e9;h.hand=handFor(h);h.aim=0;h.aimRun=false;h.aimLate=false;h.lateC=0;h.eta=null;h.rel=0;h.relWait=0;
   /* seta que já vinha apertada continua sendo corrida; seta nova, com o golpe armado, é mira */
   h.run0={};for(const k of DIRS)h.run0[k]=!isServer&&C[k]&&h.dirT[k]>7;
 }

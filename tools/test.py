@@ -104,6 +104,14 @@ try{
     doHit=od;return got};
   const avg=(r)=>{let s=0,n=0;for(let i=0;i<30;i++){const g=swing(r);if(g){s+=g.q;n++}}return n?+(s/n).toFixed(2):null};
   tm.good=avg(0);tm.early=avg(9);tm.late=avg(-30);
+  /* mira: seta que já vinha apertada, toque tardio e troca de lado */
+  const aimT=(run,late,lft)=>{startMatch('friendly',0,1.5);const h=P[0];st='play';toss=null;h.x=run?12:50;h.y=165;h.vx=h.vy=0;P[1].hidden=true;b.lastTeam=1;b.bounces=0;b.serving=false;b.mustBounce=false;b.x=run?50:57;b.y=20;b.z=8;lastHitter=P[2];launch(b.x,146,60,.2,0);
+    let got=null,rel=-1;const od=doHit;doHit=function(p,t,tx,...r){if(p===h&&got===null)got=tx;od(p,t,tx,...r)};
+    for(let i=0;i<170&&got===null;i++){frame++;pad1.prev={...pad1.cur};const C={left:0,right:0,up:0,down:0,a:0,b:0},e=h.charging&&h.eta?h.eta.t:99;
+      if(i>=20&&rel<0){C.a=1;if(e-REL_T<=1){C.a=0;rel=i}}
+      if(run&&!lft&&i>4)C.right=1;if(late&&e<=8)C.right=1;if(lft&&rel<0&&i>4)C[e<12?'left':'right']=1;if(lft&&rel>=0)C.right=1;pad1.cur=C;stepGame()}
+    doHit=od;P[1].hidden=false;return got===null?null:Math.round(got)};
+  tm.miraCorrendo=aimT(1);tm.miraTardia=aimT(0,1);tm.miraTroca=aimT(1,0,1);
   const R1=swing(0,true);tm.aimVx=R1&&+R1.vx.toFixed(2);tm.moved=R1&&+Math.abs(R1.x-50).toFixed(1);
   save.opts.assist=true;tm.assist=avg(0);save.opts.assist=false;
   startMatch('friendly',0,2);for(let i=0;i<12;i++)habAdd(85,'drive');tm.tip=habTip();out.timing=tm;
@@ -215,7 +223,7 @@ with tempfile.TemporaryDirectory() as td:
             check('carreira: aposentadoria',o['retire']['retired'] and o['retire']['mode']=='cretire',str(o['retire']))
             for li,v in o['lessons'].items():check(f'escola: lição {int(li)+1}',v['ok'],json.dumps(v['st_']))
             t2=o['timing'];check('golpe no tempo: limpo > cedo/tarde',t2['good']>.8 and t2['early']<t2['good']-.15 and t2['late']<t2['good']-.2 and .5<t2['assist']<t2['good'],json.dumps(t2))
-            check('mira nao arrasta o jogador',t2['aimVx']>.25 and t2['moved']<4,json.dumps(t2));check('rival le quem repete',t2['tip']=='ESPERAM NA DIREITA',str(t2['tip']))
+            check('mira nao arrasta o jogador',t2['aimVx']>.25 and t2['moved']<4,json.dumps(t2));check('mira: correndo, tarde e trocando de lado',(t2['miraCorrendo'] or 0)>75 and (t2['miraTardia'] or 0)>65 and 0<=(t2['miraTroca'] if t2['miraTroca'] is not None else 99)<38,json.dumps(t2));check('rival le quem repete',t2['tip']=='ESPERAM NA DIREITA',str(t2['tip']))
             v=o['v38'];check('anel: curto < normal (atual) < longo',v['win'][0]<v['win'][1]==3.6==v['win'][3]<v['win'][2],str(v['win']))
             check('atraso do toque: aprende, limita a 3 e melhora o golpe',-3<=v['comp']<-2.5 and abs(v['fix'][0])<.1 and v['fix'][1]==0 and v['fix'][2]==3 and v['max']==-3 and v['rival']==-3 and v['assist']==0 and v['q'][1]>v['q'][0]+.02,json.dumps(v))
             check('resumo da partida',v['sum']==[1,2,'{"bandeja":2,"drive":1}'],str(v['sum']))

@@ -12,7 +12,7 @@ function humanStep(h){
   if(armed){const r0=h.run0||(h.run0={}),mine=h.eta||!h.charging;
     /* enquanto a bola não vem para o seu alcance, a seta ainda corre; depois disso, seta nova é mira */
     for(const k of DIRS)if(!C[k])r0[k]=false;else if(!mine)r0[k]=true;
-    if(h.charging){const as=pressure?1/8:1/11,r0=h.run0||{};if(C.left&&!r0.left)h.aim=Math.max(-2,(h.aim||0)-as);if(C.right&&!r0.right)h.aim=Math.min(2,(h.aim||0)+as)}}
+    if(mine)stepAim(h,C)}
   if(isServer){if(h.charging){h.charge=Math.min(1,h.charge+chRate(h));if(!C[h.ctype])startToss(h,.25+.75*h.charge,h.ctype)}}
   else stepStroke(h,C);
   if(!h.charging&&h.swing>SW*.3&&h.relPow&&canHit(h)&&reachInfo(h,1)===1){const pw=h.relPow;h.relPow=0;humanHit(h,pw)}
@@ -20,7 +20,9 @@ function humanStep(h){
   let mx=C.right-C.left,my=C.down-C.up;
   if(isServer){my=0;if(h.charging)mx=0}
   /* golpe armado: a corrida que já vinha continua mais lenta; seta nova só mira */
-  if(armed){const r=h.run0||{};mx=(r.right?1:0)-(r.left?1:0);my=(r.down?1:0)-(r.up?1:0)}
+  if(armed){const r=h.run0||{};mx=(r.right?1:0)-(r.left?1:0);my=(r.down?1:0)-(r.up?1:0);
+    /* chegou ao lado da bola: para de correr e a seta fica só com a mira */
+    const e=h.eta;if(e&&(mx>0&&e.dx<6||mx<0&&e.dx>-6))mx=0}
   const n=Math.hypot(mx,my),sp=humanSpeed(h)*(armed?(h.eta||!h.charging?.72:.86):h.charging?.62:h.swing>0?.6:1);
   accel(h,n?mx/n*sp:0,n?my/n*sp:0,n?.22:.3);
   h.x+=h.vx;h.y+=h.vy;h.moving=Math.hypot(h.vx,h.vy)>.12;
