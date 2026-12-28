@@ -1680,7 +1680,7 @@ function drawSchool(){
   txt('A COMECA  B VOLTA',80,262,MUT,'center');
 }
 /* ---------- dicas na primeira vez ---------- */
-const TIPS_CTX={aim2:['GOLPE ARMADO:','A SETA SO MIRA'],arm2:['SEGURE A: ARMA','ANEL VERDE: SOLTE'],serve:['A LIFTADO B CORTADO','SETAS MIRAM O SAQUE'],high:['ALTA: B = BANDEJA','CIMA + A = VIBORA'],
+const TIPS_CTX={aim3:['SETA PARA O LADO:','MIRA. SEGURE: CANTO'],arm2:['SEGURE A: ARMA','ANEL VERDE: SOLTE'],serve:['A LIFTADO B CORTADO','SETAS MIRAM O SAQUE'],high:['ALTA: B = BANDEJA','CIMA + A = VIBORA'],
   wall:['BOLA VAI PRO VIDRO','BAIXO+B: CONTRA'],wide:['BOLA LONGE?','APERTE A: PEIXINHO'],chase:['CORRA ATE A PORTA','E APERTE A'],partner:['SELECT: PARCEIRO','REDE/FUNDO/AUTO']};
 let tipNow=null;
 function tipShow(k){if(!save.opts.tips||save.tipsSeen[k]||kind==='train'||demo||tipNow)return;save.tipsSeen[k]=1;store();tipNow={k,t:200}}
@@ -1693,7 +1693,7 @@ function tipsCheck(){
     else if(b.bounces>0&&toMyWall(h)&&depthOf(h)>0)tipShow('wall');
     else if(reachInfo(h,1)===2)tipShow('wide');
   }else if(st==='chase'&&chase&&chase.p===h)tipShow('chase');
-  if(st==='serve'&&pts[0]+pts[1]===1)tipShow('aim2');
+  if(st==='serve'&&pts[0]+pts[1]===1)tipShow('aim3');
   if(st==='serve'&&pts[0]+pts[1]===2)tipShow('partner');
   if(tipNow&&--tipNow.t<=0)tipNow=null;
 }
